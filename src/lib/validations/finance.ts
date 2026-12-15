@@ -10,6 +10,9 @@ import type { Tables } from "@/types/database";
 export type FinanceAccountRow = Tables<"finance_accounts">;
 export type FinanceBudgetRow = Tables<"finance_budgets">;
 export type FinanceTransactionRow = Tables<"finance_transactions">;
+export type FinanceRecurringRuleRow = Tables<"finance_recurring_rules">;
+export type FinanceRecurringOccurrenceRow =
+  Tables<"finance_recurring_occurrences">;
 
 export const ACCOUNT_TYPES = ["cash", "bank", "digital_wallet"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
@@ -353,6 +356,137 @@ export const updateBudgetSchema = z.object({
 export const deleteBudgetSchema = z.object({
   id: z.uuid("Invalid budget identifier."),
 });
+
+export const RECURRING_FREQUENCIES = ["daily", "weekly", "monthly"] as const;
+export type RecurringFrequency = (typeof RECURRING_FREQUENCIES)[number];
+
+export const RECURRING_FREQUENCY_LABELS: Record<RecurringFrequency, string> = {
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+};
+
+export function isRecurringFrequency(
+  value: string
+): value is RecurringFrequency {
+  return (RECURRING_FREQUENCIES as readonly string[]).includes(value);
+}
+
+const recurringFrequencySchema = z.enum(RECURRING_FREQUENCIES, {
+  error: "Please select a valid frequency.",
+});
+
+const recurringStartDateSchema = z
+  .string()
+  .trim()
+  .refine((value) => isValidCalendarDate(value), {
+    message: "Please select a valid start date.",
+  });
+
+const recurringEndDateSchema = z
+  .string()
+  .trim()
+  .transform((value) => (value.length === 0 ? null : value))
+  .refine((value) => value === null || isValidCalendarDate(value), {
+    message: "Please select a valid end date.",
+  });
+
+function validateRecurringDateOrder(
+  data: { start_date: string; end_date: string | null },
+  ctx: z.RefinementCtx
+) {
+  if (data.end_date !== null && data.end_date < data.start_date) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["end_date"],
+      message: "End date cannot be earlier than start date.",
+    });
+  }
+}
+
+// user_id and next_due_date are intentionally omitted: database-managed via auth.uid() and trigger.
+export const createRecurringRuleBaseSchema = z
+  .object({
+    account_id: z.uuid("Please select a valid account."),
+    type: transactionTypeSchema,
+    category: transactionCategorySchema,
+    amount: transactionAmountRawSchema,
+    description: transactionDescriptionSchema,
+    frequency: recurringFrequencySchema,
+    start_date: recurringStartDateSchema,
+    end_date: recurringEndDateSchema,
+  })
+  .superRefine((data, ctx) => {
+    validateTransactionCategoryMatch(data, ctx);
+    validateRecurringDateOrder(data, ctx);
+  });
+
+// account_id, user_id, and next_due_date are intentionally omitted: immutable / database-managed.
+export const updateRecurringRuleBaseSchema = z
+  .object({
+    id: z.uuid("Invalid recurring rule identifier."),
+    type: transactionTypeSchema,
+    category: transactionCategorySchema,
+    amount: transactionAmountRawSchema,
+    description: transactionDescriptionSchema,
+    frequency: recurringFrequencySchema,
+    start_date: recurringStartDateSchema,
+    end_date: recurringEndDateSchema,
+  })
+  .superRefine((data, ctx) => {
+    validateTransactionCategoryMatch(data, ctx);
+    validateRecurringDateOrder(data, ctx);
+  });
+
+export const toggleRecurringRulePauseSchema = z.object({
+  id: z.uuid("Invalid recurring rule identifier."),
+  is_paused: z.boolean(),
+});
+
+export const deleteRecurringRuleSchema = z.object({
+  id: z.uuid("Invalid recurring rule identifier."),
+});
+
+export const recurringOccurrenceActionSchema = z.object({
+  id: z.uuid("Invalid recurring occurrence identifier."),
+});
+
+export function validateRecurringStartDateForCreate(
+  startDateIso: string,
+  localTodayIso: string
+): { ok: true } | { ok: false; error: string } {
+  if (!isValidCalendarDate(startDateIso)) {
+    return { ok: false, error: "Please select a valid start date." };
+  }
+  if (startDateIso < localTodayIso) {
+    return {
+      ok: false,
+      error: "Start date must be today or in the future.",
+    };
+  }
+  return { ok: true };
+}
+
+export function validateRecurringStartDateForUpdate(
+  nextStartDateIso: string,
+  existingStartDateIso: string,
+  localTodayIso: string
+): { ok: true } | { ok: false; error: string } {
+  if (!isValidCalendarDate(nextStartDateIso)) {
+    return { ok: false, error: "Please select a valid start date." };
+  }
+  // Existing historical start_date is allowed when left unchanged.
+  if (nextStartDateIso === existingStartDateIso) {
+    return { ok: true };
+  }
+  if (nextStartDateIso < localTodayIso) {
+    return {
+      ok: false,
+      error: "Start date cannot be moved into the past.",
+    };
+  }
+  return { ok: true };
+}
 
 export type FinanceLedgerFilters = {
   month: string;

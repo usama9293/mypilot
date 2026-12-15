@@ -8,6 +8,14 @@ import {
   toExactBigInt,
 } from "@/lib/finance/currency";
 import {
+  buildSafeRecurringRuleInsertPayload,
+  buildSafeRecurringRuleUpdatePayload,
+  mapRecurringOccurrenceRpcError,
+  mapRecurringRuleDatabaseError,
+  parseRecurringAmountToMinor,
+} from "@/lib/finance/recurring";
+import {
+  getLocalFinanceDateContext,
   mapAccountUpdateDatabaseError,
   mapBudgetCreateDatabaseError,
 } from "@/lib/finance/reporting";
@@ -15,15 +23,23 @@ import {
   archiveAccountSchema,
   createAccountSchema,
   createBudgetSchema,
+  createRecurringRuleBaseSchema,
   createTransactionBaseSchema,
   deleteAccountSchema,
   deleteBudgetSchema,
+  deleteRecurringRuleSchema,
   deleteTransactionSchema,
   extractFinanceFieldErrors,
+  recurringOccurrenceActionSchema,
+  toggleRecurringRulePauseSchema,
   updateAccountBaseSchema,
   updateBudgetSchema,
+  updateRecurringRuleBaseSchema,
   updateTransactionBaseSchema,
+  validateRecurringStartDateForCreate,
+  validateRecurringStartDateForUpdate,
 } from "@/lib/validations/finance";
+import type { TablesInsert } from "@/types/database";
 import { createClient } from "@/utils/supabase/server";
 
 export type FinanceActionState = {
@@ -303,6 +319,7 @@ export async function archiveAccountAction(input: {
   }
 
   revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
 
   return {
     status: "success",
@@ -892,5 +909,521 @@ export async function deleteBudgetAction(input: {
   return {
     status: "success",
     message: "Budget deleted.",
+  };
+}
+
+export async function createRecurringRuleAction(
+  _prevState: FinanceActionState,
+  formData: FormData
+): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to create recurring rules.",
+    };
+  }
+
+  // Never accept user_id or next_due_date from client input.
+  const parsed = createRecurringRuleBaseSchema.safeParse({
+    account_id: String(formData.get("account_id") ?? ""),
+    type: String(formData.get("type") ?? ""),
+    category: String(formData.get("category") ?? ""),
+    amount: String(formData.get("amount") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    frequency: String(formData.get("frequency") ?? ""),
+    start_date: String(formData.get("start_date") ?? ""),
+    end_date: String(formData.get("end_date") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: extractFinanceFieldErrors(parsed.error.issues),
+    };
+  }
+
+  const {
+    account_id,
+    type,
+    category,
+    amount,
+    description,
+    frequency,
+    start_date,
+    end_date,
+  } = parsed.data;
+
+  // Resolve user timezone and verify account ownership/active status in parallel under RLS.
+  const [
+    { data: profile },
+    { data: account, error: accountError },
+  ] = await Promise.all([
+    auth.supabase
+      .from("profiles")
+      .select("timezone")
+      .eq("id", auth.user.id)
+      .maybeSingle(),
+    auth.supabase
+      .from("finance_accounts")
+      .select("id, currency, archived_at")
+      .eq("id", account_id)
+      .maybeSingle(),
+  ]);
+
+  const localTodayIso = getLocalFinanceDateContext(profile?.timezone).todayIso;
+  const startDateCheck = validateRecurringStartDateForCreate(
+    start_date,
+    localTodayIso
+  );
+  if (!startDateCheck.ok) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: {
+        start_date: startDateCheck.error,
+      },
+    };
+  }
+
+  if (accountError) {
+    return {
+      status: "error",
+      message: "Unable to verify the selected account. Please try again.",
+    };
+  }
+
+  if (!account) {
+    return {
+      status: "error",
+      message: "Selected account was not found.",
+      fieldErrors: {
+        account_id: "Please select a valid account.",
+      },
+    };
+  }
+
+  if (account.archived_at !== null) {
+    return {
+      status: "error",
+      message:
+        "Archived accounts cannot receive new recurring rules. Restore the account or choose an active one.",
+      fieldErrors: {
+        account_id: "This account is archived.",
+      },
+    };
+  }
+
+  let accountCurrency: string;
+  try {
+    accountCurrency = normalizeSupportedCurrency(account.currency);
+  } catch {
+    return {
+      status: "error",
+      message: "Selected account has an unsupported currency configuration.",
+    };
+  }
+
+  const parsedAmount = parseRecurringAmountToMinor(amount, accountCurrency);
+  if (!parsedAmount.ok) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: {
+        amount: parsedAmount.error,
+      },
+    };
+  }
+
+  // Omit next_due_date, user_id, id, created_at, and updated_at:
+  // database triggers and DEFAULT auth.uid() initialize them under column-level grants.
+  const insertPayload = buildSafeRecurringRuleInsertPayload({
+    account_id,
+    type,
+    category,
+    amount_minor: parsedAmount.safeNumber,
+    description,
+    frequency,
+    start_date,
+    end_date,
+  });
+
+  const { error: insertError } = await auth.supabase
+    .from("finance_recurring_rules")
+    .insert(insertPayload as TablesInsert<"finance_recurring_rules">);
+
+  if (insertError) {
+    const mapped = mapRecurringRuleDatabaseError(insertError, "create");
+    return {
+      status: "error",
+      message: mapped.message,
+      ...(mapped.fieldErrors ? { fieldErrors: mapped.fieldErrors } : {}),
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+
+  return {
+    status: "success",
+    message: "Recurring rule created.",
+  };
+}
+
+export async function updateRecurringRuleAction(
+  _prevState: FinanceActionState,
+  formData: FormData
+): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to update recurring rules.",
+    };
+  }
+
+  // account_id, user_id, and next_due_date are never accepted on update.
+  const parsed = updateRecurringRuleBaseSchema.safeParse({
+    id: String(formData.get("id") ?? ""),
+    type: String(formData.get("type") ?? ""),
+    category: String(formData.get("category") ?? ""),
+    amount: String(formData.get("amount") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    frequency: String(formData.get("frequency") ?? ""),
+    start_date: String(formData.get("start_date") ?? ""),
+    end_date: String(formData.get("end_date") ?? ""),
+  });
+
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: extractFinanceFieldErrors(parsed.error.issues),
+    };
+  }
+
+  const {
+    id,
+    type,
+    category,
+    amount,
+    description,
+    frequency,
+    start_date,
+    end_date,
+  } = parsed.data;
+
+  const [
+    { data: profile },
+    { data: existingRule, error: ruleLookupError },
+  ] = await Promise.all([
+    auth.supabase
+      .from("profiles")
+      .select("timezone")
+      .eq("id", auth.user.id)
+      .maybeSingle(),
+    auth.supabase
+      .from("finance_recurring_rules")
+      .select("id, account_id, start_date")
+      .eq("id", id)
+      .maybeSingle(),
+  ]);
+
+  if (ruleLookupError) {
+    return {
+      status: "error",
+      message: "Unable to verify recurring rule details. Please try again.",
+    };
+  }
+
+  if (!existingRule) {
+    return {
+      status: "error",
+      message:
+        "Recurring rule not found or you do not have permission to edit it.",
+    };
+  }
+
+  const localTodayIso = getLocalFinanceDateContext(profile?.timezone).todayIso;
+  const startDateCheck = validateRecurringStartDateForUpdate(
+    start_date,
+    existingRule.start_date,
+    localTodayIso
+  );
+  if (!startDateCheck.ok) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: {
+        start_date: startDateCheck.error,
+      },
+    };
+  }
+
+  const { data: account, error: accountError } = await auth.supabase
+    .from("finance_accounts")
+    .select("id, currency")
+    .eq("id", existingRule.account_id)
+    .maybeSingle();
+
+  if (accountError || !account) {
+    return {
+      status: "error",
+      message: "Unable to resolve the recurring rule's account currency.",
+    };
+  }
+
+  let accountCurrency: string;
+  try {
+    accountCurrency = normalizeSupportedCurrency(account.currency);
+  } catch {
+    return {
+      status: "error",
+      message: "Associated account has an unsupported currency configuration.",
+    };
+  }
+
+  const parsedAmount = parseRecurringAmountToMinor(amount, accountCurrency);
+  if (!parsedAmount.ok) {
+    return {
+      status: "error",
+      message: "Please review the highlighted fields.",
+      fieldErrors: {
+        amount: parsedAmount.error,
+      },
+    };
+  }
+
+  const updatePayload = buildSafeRecurringRuleUpdatePayload({
+    type,
+    category,
+    amount_minor: parsedAmount.safeNumber,
+    description,
+    frequency,
+    start_date,
+    end_date,
+  });
+
+  const { data, error: updateError } = await auth.supabase
+    .from("finance_recurring_rules")
+    .update(updatePayload)
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (updateError) {
+    const mapped = mapRecurringRuleDatabaseError(updateError, "update");
+    return {
+      status: "error",
+      message: mapped.message,
+      ...(mapped.fieldErrors ? { fieldErrors: mapped.fieldErrors } : {}),
+    };
+  }
+
+  if (!data) {
+    return {
+      status: "error",
+      message:
+        "Recurring rule not found or you do not have permission to edit it.",
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+
+  return {
+    status: "success",
+    message: "Recurring rule updated.",
+  };
+}
+
+export async function toggleRecurringRulePauseAction(input: {
+  id: string;
+  is_paused: boolean;
+}): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to update recurring rules.",
+    };
+  }
+
+  const parsed = toggleRecurringRulePauseSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Invalid pause request.",
+    };
+  }
+
+  const { id, is_paused } = parsed.data;
+
+  const { data, error } = await auth.supabase
+    .from("finance_recurring_rules")
+    .update({ is_paused })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    const mapped = mapRecurringRuleDatabaseError(error, "pause");
+    return {
+      status: "error",
+      message: mapped.message,
+    };
+  }
+
+  if (!data) {
+    return {
+      status: "error",
+      message:
+        "Recurring rule not found or you do not have permission to update it.",
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+
+  return {
+    status: "success",
+    message: is_paused ? "Recurring rule paused." : "Recurring rule resumed.",
+  };
+}
+
+export async function deleteRecurringRuleAction(input: {
+  id: string;
+}): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to delete recurring rules.",
+    };
+  }
+
+  const parsed = deleteRecurringRuleSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Invalid delete request.",
+    };
+  }
+
+  const { id } = parsed.data;
+
+  const { data, error } = await auth.supabase
+    .from("finance_recurring_rules")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    const mapped = mapRecurringRuleDatabaseError(error, "delete");
+    return {
+      status: "error",
+      message: mapped.message,
+    };
+  }
+
+  if (!data) {
+    return {
+      status: "error",
+      message:
+        "Recurring rule not found or you do not have permission to delete it.",
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+
+  return {
+    status: "success",
+    message:
+      "Recurring rule deleted. Previously confirmed transactions remain in your ledger.",
+  };
+}
+
+export async function confirmRecurringOccurrenceAction(input: {
+  id: string;
+}): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to confirm recurring transactions.",
+    };
+  }
+
+  const parsed = recurringOccurrenceActionSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Invalid confirmation request.",
+    };
+  }
+
+  // Always create the transaction through the SECURITY DEFINER RPC using the snapshot.
+  const { error } = await auth.supabase.rpc(
+    "confirm_finance_recurring_occurrence",
+    { p_occurrence_id: parsed.data.id }
+  );
+
+  if (error) {
+    return {
+      status: "error",
+      message: mapRecurringOccurrenceRpcError(error, "confirm"),
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+  revalidatePath("/finance/analytics");
+
+  return {
+    status: "success",
+    message: "Recurring transaction confirmed and added to your ledger.",
+  };
+}
+
+export async function skipRecurringOccurrenceAction(input: {
+  id: string;
+}): Promise<FinanceActionState> {
+  const auth = await getAuthenticatedClient();
+  if (!auth) {
+    return {
+      status: "error",
+      message: "You must be signed in to skip recurring transactions.",
+    };
+  }
+
+  const parsed = recurringOccurrenceActionSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Invalid skip request.",
+    };
+  }
+
+  const { error } = await auth.supabase.rpc(
+    "skip_finance_recurring_occurrence",
+    { p_occurrence_id: parsed.data.id }
+  );
+
+  if (error) {
+    return {
+      status: "error",
+      message: mapRecurringOccurrenceRpcError(error, "skip"),
+    };
+  }
+
+  revalidatePath("/finance");
+  revalidatePath("/finance/recurring");
+
+  return {
+    status: "success",
+    message: "Pending occurrence skipped.",
   };
 }
