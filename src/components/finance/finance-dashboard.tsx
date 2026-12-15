@@ -34,6 +34,8 @@ type FinanceDashboardProps = {
   currencySummaryError?: string;
   categorySummaryError?: string;
   ledgerError?: string;
+  pendingRecurringCount?: number;
+  recurringSyncWarning?: string;
 };
 
 export function FinanceDashboard({
@@ -52,6 +54,8 @@ export function FinanceDashboard({
   currencySummaryError,
   categorySummaryError,
   ledgerError,
+  pendingRecurringCount = 0,
+  recurringSyncWarning,
 }: FinanceDashboardProps) {
   const [createAccountSignal, setCreateAccountSignal] = useState(0);
   const [createTransactionSignal, setCreateTransactionSignal] = useState(0);
@@ -79,6 +83,9 @@ export function FinanceDashboard({
               className="fin-subnav-link fin-subnav-link-active"
             >
               Overview
+            </Link>
+            <Link href="/finance/recurring" className="fin-subnav-link">
+              Recurring
             </Link>
             <Link href="/finance/analytics" className="fin-subnav-link">
               Analytics
@@ -126,6 +133,43 @@ export function FinanceDashboard({
           </button>
         </div>
       </header>
+
+      {pendingRecurringCount > 0 ? (
+        <div
+          role="status"
+          className="fin-alert fin-alert-warning flex-wrap"
+        >
+          <div className="space-y-0.5">
+            <p className="font-semibold text-[#FDE68A]">
+              {pendingRecurringCount} pending recurring{" "}
+              {pendingRecurringCount === 1 ? "confirmation" : "confirmations"}
+            </p>
+            <p className="text-[13px] text-[#FDE68A]/85">
+              Review due recurring transactions to confirm them into your ledger
+              or skip them.
+            </p>
+          </div>
+          <Link
+            href="/finance/recurring"
+            className="fin-btn fin-btn-secondary fin-btn-sm shrink-0"
+          >
+            Review pending →
+          </Link>
+        </div>
+      ) : recurringSyncWarning ? (
+        <div
+          role="alert"
+          className="fin-alert fin-alert-warning flex-wrap"
+        >
+          <span>{recurringSyncWarning}</span>
+          <Link
+            href="/finance/recurring"
+            className="fin-btn fin-btn-secondary fin-btn-sm shrink-0"
+          >
+            Open Recurring
+          </Link>
+        </div>
+      ) : null}
 
       <AccountsWorkspace
         accounts={accounts}

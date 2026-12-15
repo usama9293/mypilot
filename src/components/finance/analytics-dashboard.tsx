@@ -67,6 +67,9 @@ export function AnalyticsDashboard({
             <Link href="/finance" className="fin-subnav-link">
               Overview
             </Link>
+            <Link href="/finance/recurring" className="fin-subnav-link">
+              Recurring
+            </Link>
             <Link
               href="/finance/analytics"
               aria-current="page"

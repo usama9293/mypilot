@@ -89,11 +89,18 @@ async function FinanceContent({ searchParams }: FinancePageProps) {
     redirect("/login?next=/finance");
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("default_currency, timezone")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, { error: recurringSyncError }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("default_currency, timezone")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase.rpc("sync_due_finance_recurring_occurrences"),
+  ]);
+
+  const recurringSyncWarning = recurringSyncError
+    ? "Unable to check for newly due recurring transactions right now. Visit Recurring to review your schedules."
+    : undefined;
 
   const rawDefaultCurrency = profile?.default_currency?.trim().toUpperCase();
   const defaultCurrency: SupportedCurrency =
@@ -115,6 +122,7 @@ async function FinanceContent({ searchParams }: FinancePageProps) {
     { data: monthlyCategoryRows, error: monthlyCategoryError },
     { data: budgetsData, error: budgetsError },
     initialLedgerResult,
+    { count: pendingRecurringCountRaw, error: pendingRecurringCountError },
   ] = await Promise.all([
     supabase
       .from("finance_accounts")
@@ -143,7 +151,16 @@ async function FinanceContent({ searchParams }: FinancePageProps) {
       monthEndIso,
       filters.page
     ),
+    supabase
+      .from("finance_recurring_occurrences")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
   ]);
+
+  const pendingRecurringCount =
+    !pendingRecurringCountError && typeof pendingRecurringCountRaw === "number"
+      ? pendingRecurringCountRaw
+      : 0;
 
   const accounts: FinanceAccountRow[] = accountsData ?? [];
   let accountSummaries: Record<string, AccountSummaryData | null> = {};
@@ -271,6 +288,8 @@ async function FinanceContent({ searchParams }: FinancePageProps) {
           currencySummaryError={currencySummaryError}
           categorySummaryError={categorySummaryError}
           ledgerError={ledgerError}
+          pendingRecurringCount={pendingRecurringCount}
+          recurringSyncWarning={recurringSyncWarning}
         />
       </main>
     </div>

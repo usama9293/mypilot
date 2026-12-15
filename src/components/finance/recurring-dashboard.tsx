@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { deleteRecurringRuleAction } from "@/app/actions/finance";
 import { DeleteRecurringRuleDialog } from "@/components/finance/delete-recurring-rule-dialog";
@@ -125,6 +126,22 @@ export function RecurringDashboard({
             Automate recurring schedules and confirm due income and expenses
             before they enter your ledger.
           </p>
+
+          <nav aria-label="Finance views" className="fin-subnav mt-3">
+            <Link href="/finance" className="fin-subnav-link">
+              Overview
+            </Link>
+            <Link
+              href="/finance/recurring"
+              aria-current="page"
+              className="fin-subnav-link fin-subnav-link-active"
+            >
+              Recurring
+            </Link>
+            <Link href="/finance/analytics" className="fin-subnav-link">
+              Analytics
+            </Link>
+          </nav>
         </div>
 
         <div className="fin-header-actions">
