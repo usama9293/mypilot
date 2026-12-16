@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
-export type AppNavPage = "today" | "tasks" | "habits" | "finance";
+export type AppNavPage = "today" | "tasks" | "habits" | "finance" | "learning";
 
 type AppHeaderProps = {
   activePage: AppNavPage;
@@ -14,6 +14,7 @@ const NAV_ITEMS: { id: AppNavPage; href: string; label: string }[] = [
   { id: "tasks", href: "/tasks", label: "Tasks" },
   { id: "habits", href: "/habits", label: "Habits" },
   { id: "finance", href: "/finance", label: "Finance" },
+  { id: "learning", href: "/learning", label: "Learning" },
 ];
 
 export function AppHeader({
