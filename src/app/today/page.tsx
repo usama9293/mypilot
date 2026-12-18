@@ -235,10 +235,10 @@ async function TodayContent({
   const monthLabel = formatMonthLabel(dateContext.currentMonthIso);
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+    <div className="app-shell font-sans">
       <AppHeader activePage="today" userEmail={user.email} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
+      <main className="app-main flex flex-col gap-8">
         {justVerified ? (
           <div
             role="status"
@@ -284,12 +284,12 @@ async function TodayContent({
 
 function TodayFallback() {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
-      <div className="h-16 border-b border-zinc-200/80 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/80" />
+    <div className="app-shell font-sans">
+      <div className="fin-topnav h-16" />
       <main
         role="status"
         aria-label="Loading daily briefing"
-        className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 animate-pulse sm:px-6"
+        className="app-main flex flex-col gap-8 animate-pulse"
       >
         <div className="space-y-2">
           <div className="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />

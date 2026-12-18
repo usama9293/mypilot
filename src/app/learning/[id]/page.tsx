@@ -45,9 +45,9 @@ async function LearningDetailContent({
 
   if (!validId) {
     return (
-      <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+      <div className="app-shell font-sans">
         <AppHeader activePage="learning" userEmail={user.email} />
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+        <main className="app-main flex flex-col">
           <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
             <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               Learning item not found
@@ -97,9 +97,9 @@ async function LearningDetailContent({
 
   if (itemError) {
     return (
-      <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+      <div className="app-shell font-sans">
         <AppHeader activePage="learning" userEmail={user.email} />
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-10 sm:px-6">
+        <main className="app-main flex flex-col gap-4">
           <Link
             href="/learning"
             className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
@@ -117,9 +117,9 @@ async function LearningDetailContent({
 
   if (!item) {
     return (
-      <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+      <div className="app-shell font-sans">
         <AppHeader activePage="learning" userEmail={user.email} />
-        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+        <main className="app-main flex flex-col">
           <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
             <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
               Learning item not found
@@ -145,10 +145,10 @@ async function LearningDetailContent({
   const todayIso = getLearningTodayIso(profile?.timezone);
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+    <div className="app-shell font-sans">
       <AppHeader activePage="learning" userEmail={user.email} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+      <main className="app-main flex flex-col">
         <LearningDetailWorkspace
           item={item}
           sessions={sessions ?? []}
@@ -166,9 +166,9 @@ async function LearningDetailContent({
 
 function LearningDetailFallback() {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
-      <div className="h-16 border-b border-zinc-200/80 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/80" />
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+    <div className="app-shell font-sans">
+      <div className="fin-topnav h-16" />
+      <main className="app-main flex flex-col">
         <LearningLoadingSkeleton variant="detail" />
       </main>
     </div>

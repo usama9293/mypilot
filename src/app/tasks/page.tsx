@@ -48,10 +48,10 @@ async function TasksContent() {
   const todayIso = getTodayIsoInTimezone(timezone);
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+    <div className="app-shell font-sans">
       <AppHeader activePage="tasks" userEmail={user.email} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+      <main className="app-main flex flex-col">
         <TasksWorkspace
           tasks={tasks ?? []}
           todayIso={todayIso}
@@ -68,14 +68,17 @@ async function TasksContent() {
 
 function TasksFallback() {
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 px-6 font-sans dark:bg-zinc-950">
-      <div className="flex items-center gap-2.5 text-sm text-zinc-500 dark:text-zinc-400">
-        <span
-          aria-hidden="true"
-          className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
-        Loading your tasks…
-      </div>
+    <div className="app-shell font-sans">
+      <div className="fin-topnav h-16" />
+      <main className="app-main flex items-center justify-center">
+        <div className="flex items-center gap-2.5 text-sm text-zinc-400">
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+          Loading your tasks…
+        </div>
+      </main>
     </div>
   );
 }

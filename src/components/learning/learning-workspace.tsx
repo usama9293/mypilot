@@ -122,13 +122,16 @@ export function LearningWorkspace({
   const hasActiveFilters = statusFilter !== "all" || typeFilter !== "all";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-8">
+      <header className="flex flex-col gap-4 border-b border-zinc-800/90 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
+            Learning
+          </p>
+          <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
             Learning
           </h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
             Track courses, books, skills, and study sessions in one place.
           </p>
         </div>
@@ -139,7 +142,7 @@ export function LearningWorkspace({
             setFeedback(null);
             setIsCreateOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 sm:self-auto"
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-950 shadow-xs transition-colors hover:bg-zinc-200 md:self-auto"
         >
           <svg
             viewBox="0 0 20 20"
@@ -151,7 +154,7 @@ export function LearningWorkspace({
           </svg>
           New learning item
         </button>
-      </div>
+      </header>
 
       {loadError ? (
         <LearningFeedbackBanner type="error" message={loadError} />
@@ -296,7 +299,7 @@ export function LearningWorkspace({
       ) : (
         <section
           aria-label="Learning items"
-          className="grid gap-4 sm:grid-cols-2"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {visibleItems.map((item) => (
             <LearningItemCard

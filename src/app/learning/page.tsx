@@ -57,10 +57,10 @@ async function LearningContent() {
   );
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
+    <div className="app-shell font-sans">
       <AppHeader activePage="learning" userEmail={user.email} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+      <main className="app-main flex flex-col">
         <LearningWorkspace
           items={items ?? []}
           totalStudyMinutes={totalStudyMinutes}
@@ -83,9 +83,9 @@ async function LearningContent() {
 
 function LearningFallback() {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 font-sans dark:bg-zinc-950">
-      <div className="h-16 border-b border-zinc-200/80 bg-white/80 dark:border-zinc-800/80 dark:bg-zinc-950/80" />
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-10 sm:px-6">
+    <div className="app-shell font-sans">
+      <div className="fin-topnav h-16" />
+      <main className="app-main flex flex-col">
         <LearningLoadingSkeleton variant="list" />
       </main>
     </div>

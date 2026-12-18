@@ -164,8 +164,50 @@ body {
 }
 
 /* ==========================================================================
-   MyPilot Finance — Dark Fintech Design System (scoped strictly to /finance)
+   MyPilot Shared Dark Shell & Finance Design System
    ========================================================================== */
+:root {
+  --fin-bg: #0b0c0f;
+  --fin-card: #14161b;
+  --fin-elevated: #1b1e24;
+  --fin-hover: #21252d;
+  --fin-border: #2a2f38;
+  --fin-border-subtle: #20242c;
+  --fin-border-strong: #3d4554;
+  --fin-text: #f5f7fa;
+  --fin-muted: #a7b0bc;
+}
+
+.app-shell {
+  color-scheme: dark;
+  background-color: var(--fin-bg);
+  color: var(--fin-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.app-main {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  flex: 1 1 0%;
+}
+
+@media (min-width: 640px) {
+  .app-main {
+    padding: 28px 24px 56px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-main {
+    padding: 32px 32px 64px;
+  }
+}
+
 .fin-shell {
   --fin-bg: #0b0c0f;
   --fin-card: #14161b;

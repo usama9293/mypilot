@@ -219,16 +219,16 @@ export function TasksWorkspace({
   const emptyState = EMPTY_STATES[activeFilter];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-8">
+      <header className="flex flex-col gap-4 border-b border-zinc-800/90 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
             Tasks
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 sm:text-3xl">
+          <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
             Your tasks
           </h1>
-          <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
             Plan, prioritize, and track what matters next.
           </p>
         </div>
@@ -240,7 +240,7 @@ export function TasksWorkspace({
             setEditingTask(null);
             setIsCreateOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900/20 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus:ring-zinc-100/20 sm:self-auto"
+          className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-950 shadow-xs transition-colors hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-100/20 md:self-auto"
         >
           <svg
             viewBox="0 0 20 20"
@@ -252,7 +252,7 @@ export function TasksWorkspace({
           </svg>
           New task
         </button>
-      </div>
+      </header>
 
       {loadError ? (
         <div
