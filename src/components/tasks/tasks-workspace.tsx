@@ -220,15 +220,15 @@ export function TasksWorkspace({
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 border-b border-zinc-800/90 pb-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[#2a2f38] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#a7b0bc]">
             Tasks
           </p>
           <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
             Your tasks
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#a7b0bc]">
             Plan, prioritize, and track what matters next.
           </p>
         </div>
@@ -287,7 +287,7 @@ export function TasksWorkspace({
       <div
         role="tablist"
         aria-label="Filter tasks"
-        className="flex flex-wrap items-center gap-2 border-b border-zinc-200/80 pb-4 dark:border-zinc-800/80"
+        className="flex flex-wrap items-center gap-2 border-b border-[#2a2f38] pb-4"
       >
         {TASK_FILTERS.map((filter) => {
           const isSelected = activeFilter === filter;
@@ -303,7 +303,7 @@ export function TasksWorkspace({
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
                 isSelected
                   ? "bg-zinc-950 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950"
-                  : "border border-zinc-200/80 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
+                  : "border border-[#2a2f38] bg-[#14161b] text-[#a7b0bc] hover:border-[#3d4554] hover:bg-[#1b1e24] hover:text-zinc-100"
               }`}
             >
               <span>{FILTER_LABELS[filter]}</span>
@@ -313,7 +313,7 @@ export function TasksWorkspace({
                     ? "bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950"
                     : filter === "overdue" && count > 0
                       ? "bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300"
-                      : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                      : "bg-[#1b1e24] text-[#a7b0bc]"
                 }`}
               >
                 {count}
@@ -324,8 +324,8 @@ export function TasksWorkspace({
       </div>
 
       {visibleTasks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300/90 bg-white/70 px-6 py-14 text-center dark:border-zinc-800 dark:bg-zinc-900/40">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+        <div className="rounded-2xl border border-dashed border-[#2a2f38] bg-[#14161b] px-6 py-14 text-center">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-[#2a2f38] bg-[#1b1e24] text-[#a7b0bc]">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -344,7 +344,7 @@ export function TasksWorkspace({
           <h2 className="mt-4 text-base font-semibold text-zinc-950 dark:text-zinc-100">
             {emptyState.title}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mx-auto mt-1.5 max-w-sm text-sm text-[#a7b0bc]">
             {emptyState.description}
           </p>
           {emptyState.showCreate ? (
@@ -384,10 +384,10 @@ export function TasksWorkspace({
             return (
               <li
                 key={task.id}
-                className={`rounded-2xl border bg-white p-4 shadow-2xs transition-colors dark:bg-zinc-900/70 sm:p-5 ${
+                className={`rounded-2xl border bg-[#14161b] p-4 shadow-2xs transition-colors sm:p-5 ${
                   isDone || isArchived
-                    ? "border-zinc-200/70 opacity-80 dark:border-zinc-800/70"
-                    : "border-zinc-200/90 hover:border-zinc-300 dark:border-zinc-800/90 dark:hover:border-zinc-700"
+                    ? "border-[#2a2f38]/70 opacity-80"
+                    : "border-[#2a2f38] hover:border-[#3d4554]"
                 }`}
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -443,7 +443,7 @@ export function TasksWorkspace({
                       </p>
 
                       {task.notes ? (
-                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                        <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[#a7b0bc]">
                           {task.notes}
                         </p>
                       ) : null}
@@ -495,7 +495,7 @@ export function TasksWorkspace({
                           handleStatusChange(task.id, value);
                         }
                       }}
-                      className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 focus:border-zinc-900 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:border-zinc-600 dark:focus:border-zinc-300"
+                      className="rounded-lg border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#3d4554] focus:border-zinc-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {TASK_STATUSES.map((statusOption) => (
                         <option key={statusOption} value={statusOption}>
@@ -512,7 +512,7 @@ export function TasksWorkspace({
                         setIsCreateOpen(false);
                         setEditingTask(task);
                       }}
-                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-zinc-800"
+                      className="rounded-lg border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
                     >
                       Edit
                     </button>
@@ -524,7 +524,7 @@ export function TasksWorkspace({
                         setFeedback(null);
                         setDeletingTask(task);
                       }}
-                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-950/40"
+                      className="rounded-lg border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-900/60 hover:bg-red-950/40 disabled:opacity-50"
                     >
                       Delete
                     </button>

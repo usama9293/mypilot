@@ -14,7 +14,7 @@ export function DashboardFinanceSection({
   return (
     <section
       aria-labelledby="dashboard-finance-heading"
-      className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xs"
     >
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -24,7 +24,7 @@ export function DashboardFinanceSection({
           >
             Finance
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#a7b0bc]">
             {monthLabel
               ? `${monthLabel} cash flow by currency`
               : "Monthly cash flow by currency"}
@@ -32,7 +32,7 @@ export function DashboardFinanceSection({
         </div>
         <Link
           href="/finance"
-          className="text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="text-xs font-medium text-[#a7b0bc] transition-colors hover:text-zinc-100"
         >
           Open Finance &rarr;
         </Link>
@@ -62,11 +62,11 @@ export function DashboardFinanceSection({
             message={finance.error}
           />
         ) : finance.currencies.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/40">
-            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="rounded-xl border border-dashed border-[#2a2f38] bg-[#1b1e24]/60 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-zinc-200">
               No transactions this month
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#a7b0bc]">
               Record income or expenses in Finance to see your monthly cash
               flow.
             </p>
@@ -90,20 +90,20 @@ export function DashboardFinanceSection({
               return (
                 <div
                   key={entry.currency}
-                  className="rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-4 dark:border-zinc-800 dark:bg-zinc-950/40"
+                  className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-zinc-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+                    <span className="inline-flex items-center rounded-full border border-[#2a2f38] bg-[#14161b] px-2.5 py-0.5 text-xs font-semibold text-zinc-200">
                       {entry.currency}
                     </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="text-xs text-[#a7b0bc]">
                       {entry.transactionCount} transactions
                     </span>
                   </div>
 
                   <dl className="mt-3 grid grid-cols-3 gap-3 text-xs">
                     <div>
-                      <dt className="text-zinc-500 dark:text-zinc-400">
+                      <dt className="text-[#a7b0bc]">
                         Income
                       </dt>
                       <dd className="mt-1 truncate font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
@@ -111,7 +111,7 @@ export function DashboardFinanceSection({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-zinc-500 dark:text-zinc-400">
+                      <dt className="text-[#a7b0bc]">
                         Expenses
                       </dt>
                       <dd className="mt-1 truncate font-semibold tabular-nums text-red-600 dark:text-red-400">
@@ -119,7 +119,7 @@ export function DashboardFinanceSection({
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-zinc-500 dark:text-zinc-400">Net</dt>
+                      <dt className="text-[#a7b0bc]">Net</dt>
                       <dd
                         className={`mt-1 truncate font-semibold tabular-nums ${netClass}`}
                       >

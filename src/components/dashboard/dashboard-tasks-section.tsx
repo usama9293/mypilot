@@ -25,7 +25,7 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
   return (
     <section
       aria-labelledby="dashboard-tasks-heading"
-      className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xs"
     >
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -36,7 +36,7 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
             Tasks
           </h2>
           {!tasks.error ? (
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-xs text-[#a7b0bc]">
               {tasks.overdueCount} overdue · {tasks.dueTodayCount} due today ·{" "}
               {tasks.completedTodayCount} completed today
             </p>
@@ -44,7 +44,7 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
         </div>
         <Link
           href="/tasks"
-          className="text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="text-xs font-medium text-[#a7b0bc] transition-colors hover:text-zinc-100"
         >
           View all &rarr;
         </Link>
@@ -57,11 +57,11 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
             message={tasks.error}
           />
         ) : tasks.focusTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/40">
-            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="rounded-xl border border-dashed border-[#2a2f38] bg-[#1b1e24]/60 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-zinc-200">
               All clear for today
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#a7b0bc]">
               {tasks.completedTodayCount > 0
                 ? `You completed ${tasks.completedTodayCount} ${
                     tasks.completedTodayCount === 1 ? "task" : "tasks"
@@ -112,7 +112,7 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
 
             {dueTodayTasks.length > 0 ? (
               <div className="space-y-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
                   Due today
                 </p>
                 <ul className="space-y-2">
@@ -124,7 +124,7 @@ export function DashboardTasksSection({ tasks }: DashboardTasksSectionProps) {
                       <li key={task.id}>
                         <Link
                           href="/tasks"
-                          className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50 px-3.5 py-2.5 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-zinc-700"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-2.5 transition-colors hover:border-[#3d4554]"
                         >
                           <p className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
                             {task.title}

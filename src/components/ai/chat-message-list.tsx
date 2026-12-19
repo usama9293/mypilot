@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { AssistantMarkdown } from "@/components/ai/assistant-markdown";
 import { AI_STARTER_PROMPTS } from "@/lib/ai/sse-client";
 
 export type ChatMessageItem = {
@@ -81,9 +82,13 @@ export function ChatMessageList({
                     : "max-w-[90%] rounded-2xl rounded-bl-md border border-zinc-800 bg-[#1b1e24] px-4 py-3 text-sm leading-relaxed text-zinc-100 sm:max-w-[80%]"
                 }
               >
-                <p className="whitespace-pre-wrap break-words">
-                  {message.content}
-                </p>
+                {isUser ? (
+                  <p className="whitespace-pre-wrap break-words">
+                    {message.content}
+                  </p>
+                ) : (
+                  <AssistantMarkdown content={message.content} />
+                )}
               </div>
             </div>
           );
@@ -93,13 +98,7 @@ export function ChatMessageList({
           <div className="flex justify-start">
             <div className="max-w-[90%] rounded-2xl rounded-bl-md border border-zinc-800 bg-[#1b1e24] px-4 py-3 text-sm leading-relaxed text-zinc-100 sm:max-w-[80%]">
               {streamingText.length > 0 ? (
-                <p className="whitespace-pre-wrap break-words">
-                  {streamingText}
-                  <span
-                    aria-hidden="true"
-                    className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-zinc-400 align-middle"
-                  />
-                </p>
+                <AssistantMarkdown content={streamingText} isStreaming />
               ) : (
                 <div className="flex items-center gap-2 text-xs text-zinc-400">
                   <span

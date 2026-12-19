@@ -24,7 +24,7 @@ export function DashboardLearningSection({
   return (
     <section
       aria-labelledby="dashboard-learning-heading"
-      className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xs"
     >
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -35,7 +35,7 @@ export function DashboardLearningSection({
             Learning
           </h2>
           {!learning.error ? (
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-xs text-[#a7b0bc]">
               {learning.formattedWeeklyStudyTime} this week ·{" "}
               {learning.weeklySessionCount}{" "}
               {learning.weeklySessionCount === 1 ? "session" : "sessions"}
@@ -44,7 +44,7 @@ export function DashboardLearningSection({
         </div>
         <Link
           href="/learning"
-          className="text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="text-xs font-medium text-[#a7b0bc] transition-colors hover:text-zinc-100"
         >
           Open Learning &rarr;
         </Link>
@@ -57,11 +57,11 @@ export function DashboardLearningSection({
             message={learning.error}
           />
         ) : learning.activeItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/40">
-            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="rounded-xl border border-dashed border-[#2a2f38] bg-[#1b1e24]/60 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-zinc-200">
               No active learning items
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#a7b0bc]">
               Mark a course, book, or skill as active in Learning to track
               momentum here.
             </p>
@@ -77,14 +77,14 @@ export function DashboardLearningSection({
                 <li key={item.id}>
                   <Link
                     href={`/learning/${item.id}`}
-                    className="block rounded-xl border border-zinc-200/80 bg-zinc-50/50 p-3.5 transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/40 dark:hover:border-zinc-700"
+                    className="block rounded-xl border border-[#2a2f38] bg-[#1b1e24] p-3.5 transition-colors hover:border-[#3d4554]"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-0.5 text-xs text-[#a7b0bc]">
                           {typeLabel} · {progress.formattedProgress}
                         </p>
                       </div>
@@ -112,7 +112,7 @@ export function DashboardLearningSection({
                             : 0
                         }
                         aria-valuetext={progress.formattedProgress}
-                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800"
+                        className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#14161b]"
                       >
                         {progress.percentage !== null ? (
                           <div

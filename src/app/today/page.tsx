@@ -301,7 +301,7 @@ function TodayFallback() {
           {[0, 1, 2, 3].map((index) => (
             <div
               key={index}
-              className="h-28 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+              className="h-28 rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5"
             />
           ))}
         </div>
@@ -310,7 +310,7 @@ function TodayFallback() {
           {[0, 1, 2, 3].map((index) => (
             <div
               key={index}
-              className="h-64 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+              className="h-64 rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6"
             />
           ))}
         </div>

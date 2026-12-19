@@ -67,7 +67,7 @@ export function TaskFormDialog({
         }
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-7">
+      <div className="w-full max-w-lg rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
@@ -76,7 +76,7 @@ export function TaskFormDialog({
             >
               {isEditing ? "Edit task" : "Create task"}
             </h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-[#a7b0bc]">
               {isEditing
                 ? "Update the details, status, priority, or due date."
                 : "Capture a new task for your MyPilot workspace."}

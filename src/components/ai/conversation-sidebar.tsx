@@ -60,7 +60,7 @@ export function ConversationSidebar({
   return (
     <aside
       aria-label="Conversations"
-      className="flex h-full flex-col rounded-2xl border border-zinc-800 bg-[#14161b] p-4 shadow-xs"
+      className="flex h-full flex-col rounded-2xl border border-[#2a2f38] bg-[#14161b] p-4 shadow-xs"
     >
       <button
         type="button"
@@ -83,12 +83,12 @@ export function ConversationSidebar({
       </button>
 
       <div className="mt-4 flex-1 overflow-y-auto">
-        <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-[#a7b0bc]">
           Recent
         </p>
 
         {conversations.length === 0 ? (
-          <p className="mt-3 px-2 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+          <p className="mt-3 px-2 text-xs leading-relaxed text-[#a7b0bc]">
             Your conversations will appear here once you send a message or start
             a new thread.
           </p>
@@ -116,21 +116,21 @@ export function ConversationSidebar({
                         disabled={isSavingRename}
                         autoFocus
                         aria-label="Conversation title"
-                        className="block w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-300"
+                        className="block w-full rounded-lg border border-[#2a2f38] bg-[#0b0c0f] px-2.5 py-1.5 text-xs text-zinc-50 focus:border-zinc-400 focus:outline-none"
                       />
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
                           onClick={cancelRename}
                           disabled={isSavingRename}
-                          className="rounded-md px-2 py-1 text-[11px] font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                          className="rounded-md px-2 py-1 text-[11px] font-medium text-[#a7b0bc] hover:bg-[#1b1e24] hover:text-zinc-100"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={isSavingRename}
-                          className="rounded-md bg-zinc-900 px-2 py-1 text-[11px] font-medium text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                          className="rounded-md bg-zinc-100 px-2 py-1 text-[11px] font-medium text-zinc-950 hover:bg-zinc-200 disabled:opacity-60"
                         >
                           Save
                         </button>
@@ -145,8 +145,8 @@ export function ConversationSidebar({
                   key={conversation.id}
                   className={`group flex items-center gap-1 rounded-xl px-2 py-1.5 transition-colors ${
                     isActive
-                      ? "bg-zinc-100 text-zinc-950 dark:bg-zinc-800 dark:text-zinc-50"
-                      : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100"
+                      ? "bg-[#1b1e24] text-zinc-50 ring-1 ring-inset ring-[#2a2f38]"
+                      : "text-[#a7b0bc] hover:bg-[#1b1e24]/70 hover:text-zinc-100"
                   }`}
                 >
                   <Link
@@ -166,7 +166,7 @@ export function ConversationSidebar({
                       disabled={isBusy}
                       aria-label={`Rename ${conversation.title}`}
                       title="Rename"
-                      className="rounded-md p-1 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                      className="rounded-md p-1 text-[#a7b0bc] hover:bg-[#21252d] hover:text-zinc-100 disabled:opacity-50"
                     >
                       <svg
                         viewBox="0 0 16 16"
@@ -184,7 +184,7 @@ export function ConversationSidebar({
                       disabled={isBusy}
                       aria-label={`Delete ${conversation.title}`}
                       title="Delete"
-                      className="rounded-md p-1 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                      className="rounded-md p-1 text-[#a7b0bc] hover:bg-red-950/50 hover:text-red-400 disabled:opacity-50"
                     >
                       <svg
                         viewBox="0 0 16 16"

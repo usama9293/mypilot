@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(.app-shell, .app-shell *, .fin-shell, .fin-shell *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    @slot;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

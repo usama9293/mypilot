@@ -40,19 +40,19 @@ export function DeleteConversationDialog({
         }
       }}
     >
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="w-full max-w-md rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xl">
         <h2
           id="delete-conversation-title"
-          className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+          className="text-lg font-semibold tracking-tight text-zinc-50"
         >
           Delete conversation?
         </h2>
         <p
           id="delete-conversation-description"
-          className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400"
+          className="mt-2 text-sm leading-relaxed text-[#a7b0bc]"
         >
           Are you sure you want to permanently delete{" "}
-          <span className="font-medium text-zinc-950 dark:text-zinc-100">
+          <span className="font-medium text-zinc-100">
             &ldquo;{conversation.title}&rdquo;
           </span>
           ? All messages in this conversation will be deleted. This action
@@ -64,7 +64,7 @@ export function DeleteConversationDialog({
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
           >
             Cancel
           </button>

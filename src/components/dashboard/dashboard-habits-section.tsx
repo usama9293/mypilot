@@ -17,7 +17,7 @@ export function DashboardHabitsSection({
   return (
     <section
       aria-labelledby="dashboard-habits-heading"
-      className="flex flex-col rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xs"
     >
       <div className="flex items-center justify-between gap-4">
         <div>
@@ -28,7 +28,7 @@ export function DashboardHabitsSection({
             Habits
           </h2>
           {!habits.error ? (
-            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-0.5 text-xs text-[#a7b0bc]">
               {habits.scheduledCount === 0
                 ? "No habits scheduled today"
                 : `${habits.completedCount} of ${habits.scheduledCount} completed${
@@ -41,7 +41,7 @@ export function DashboardHabitsSection({
         </div>
         <Link
           href="/habits"
-          className="text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="text-xs font-medium text-[#a7b0bc] transition-colors hover:text-zinc-100"
         >
           Open Habits &rarr;
         </Link>
@@ -54,11 +54,11 @@ export function DashboardHabitsSection({
             message={habits.error}
           />
         ) : habits.items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/40">
-            <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <div className="rounded-xl border border-dashed border-[#2a2f38] bg-[#1b1e24]/60 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-zinc-200">
               No habits scheduled today
             </p>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-[#a7b0bc]">
               Create or schedule a habit in the Habits module to track daily
               consistency.
             </p>
@@ -72,7 +72,7 @@ export function DashboardHabitsSection({
                 aria-valuemin={0}
                 aria-valuemax={habits.scheduledCount}
                 aria-valuenow={habits.completedCount}
-                className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+                className="h-2 w-full overflow-hidden rounded-full bg-[#1b1e24]"
               >
                 <div
                   className={`h-full rounded-full transition-all ${
@@ -94,7 +94,7 @@ export function DashboardHabitsSection({
                 return (
                   <li
                     key={habit.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/40"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-2.5"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
@@ -108,7 +108,7 @@ export function DashboardHabitsSection({
                         <p className="truncate text-sm font-medium text-zinc-950 dark:text-zinc-50">
                           {habit.name}
                         </p>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                        <p className="text-xs text-[#a7b0bc]">
                           {freqLabel} · {progress.current} / {progress.target}
                         </p>
                       </div>
@@ -118,7 +118,7 @@ export function DashboardHabitsSection({
                       className={
                         progress.isCompleted
                           ? "shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : "shrink-0 rounded-full border border-zinc-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
+                          : "shrink-0 rounded-full border border-[#2a2f38] bg-[#14161b] px-2.5 py-0.5 text-[11px] font-medium text-[#a7b0bc]"
                       }
                     >
                       {progress.isCompleted ? "Done" : "Pending"}

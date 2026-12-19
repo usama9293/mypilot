@@ -35,15 +35,15 @@ export function DashboardStatCards({
     >
       <Link
         href="/tasks"
-        className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        className="group rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs transition-colors hover:border-[#3d4554]"
       >
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
           Tasks due &amp; overdue
         </p>
         <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50">
           {tasks.error ? "—" : tasksTotalAttention}
         </p>
-        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-xs text-[#a7b0bc]">
           {tasks.error
             ? "Unavailable"
             : `${tasks.dueTodayCount} today · ${tasks.overdueCount} overdue`}
@@ -52,9 +52,9 @@ export function DashboardStatCards({
 
       <Link
         href="/habits"
-        className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        className="group rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs transition-colors hover:border-[#3d4554]"
       >
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
           Habits today
         </p>
         <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50">
@@ -62,7 +62,7 @@ export function DashboardStatCards({
             ? "—"
             : `${habits.completedCount} / ${habits.scheduledCount}`}
         </p>
-        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-xs text-[#a7b0bc]">
           {habits.error
             ? "Unavailable"
             : habits.scheduledCount === 0
@@ -75,9 +75,9 @@ export function DashboardStatCards({
 
       <Link
         href="/finance"
-        className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        className="group rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs transition-colors hover:border-[#3d4554]"
       >
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
           Monthly net cash flow
         </p>
         <p
@@ -91,7 +91,7 @@ export function DashboardStatCards({
               ? finance.primarySummary.formattedNet
               : `${finance.defaultCurrency} 0`}
         </p>
-        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-xs text-[#a7b0bc]">
           {finance.error
             ? "Unavailable"
             : finance.currencies.length > 1
@@ -104,15 +104,15 @@ export function DashboardStatCards({
 
       <Link
         href="/learning"
-        className="group rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700"
+        className="group rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs transition-colors hover:border-[#3d4554]"
       >
-        <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
           Weekly study time
         </p>
         <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50">
           {learning.error ? "—" : learning.formattedWeeklyStudyTime}
         </p>
-        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-1.5 text-xs text-[#a7b0bc]">
           {learning.error
             ? "Unavailable"
             : `${learning.weeklySessionCount} ${
