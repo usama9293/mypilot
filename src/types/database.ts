@@ -556,6 +556,46 @@ export type Database = {
           },
         ];
       };
+      planner_time_blocks: {
+        Row: {
+          block_date: string;
+          category: string;
+          created_at: string;
+          end_minutes: number;
+          id: string;
+          notes: string | null;
+          start_minutes: number;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          block_date: string;
+          category?: string;
+          created_at?: string;
+          end_minutes: number;
+          id?: string;
+          notes?: string | null;
+          start_minutes: number;
+          title: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          block_date?: string;
+          category?: string;
+          created_at?: string;
+          end_minutes?: number;
+          id?: string;
+          notes?: string | null;
+          start_minutes?: number;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           ai_daily_limit: number;
