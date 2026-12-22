@@ -36,9 +36,12 @@ const {
 
 const {
   buildCalendarSchedule,
+  formatMinutesToClock,
+  formatTimeBlockRange,
   projectHabitsByDate,
   projectLearningDeadlinesByDate,
   projectTasksByDate,
+  projectTimeBlocksByDate,
 } = await import("@/lib/calendar/schedule");
 
 describe("Calendar date validation and arithmetic", () => {
@@ -455,6 +458,7 @@ describe("Calendar projection helpers", () => {
     assert.equal(schedule.daysByIso["2026-12-22"].isToday, true);
     assert.equal(schedule.daysByIso["2026-12-22"].isCurrentMonth, true);
     assert.deepEqual(schedule.daysByIso["2026-12-22"].counts, {
+      timeBlocks: 0,
       tasks: 1,
       learningDeadlines: 0,
       scheduledHabits: 1,
@@ -462,6 +466,7 @@ describe("Calendar projection helpers", () => {
       totalItems: 2,
     });
     assert.deepEqual(schedule.daysByIso["2026-12-24"].counts, {
+      timeBlocks: 0,
       tasks: 0,
       learningDeadlines: 1,
       scheduledHabits: 1,
@@ -469,10 +474,68 @@ describe("Calendar projection helpers", () => {
       totalItems: 2,
     });
     assert.deepEqual(schedule.totals, {
+      timeBlocks: 0,
       tasks: 1,
       learningDeadlines: 1,
       scheduledHabitOccurrences: 2,
       completedHabitOccurrences: 1,
     });
+  });
+
+  it("projects time blocks ordered by start_minutes, formats wall-clock times, and preserves overlaps", () => {
+    assert.equal(formatMinutesToClock(0), "00:00");
+    assert.equal(formatMinutesToClock(545), "09:05");
+    assert.equal(formatMinutesToClock(1440), "24:00");
+    assert.equal(formatTimeBlockRange(0, 1440), "00:00–24:00");
+
+    const blocks = Object.freeze([
+      Object.freeze({
+        id: "b-late",
+        title: "Evening Review",
+        block_date: "2026-12-22",
+        start_minutes: 1080,
+        end_minutes: 1140,
+        category: "personal",
+        notes: null,
+      }),
+      Object.freeze({
+        id: "b-overlap-2",
+        title: "Overlap B",
+        block_date: "2026-12-22",
+        start_minutes: 540,
+        end_minutes: 660,
+        category: "task",
+        notes: null,
+      }),
+      Object.freeze({
+        id: "b-overlap-1",
+        title: "Overlap A",
+        block_date: "2026-12-22",
+        start_minutes: 540,
+        end_minutes: 600,
+        category: "focus",
+        notes: "Deep work",
+      }),
+      Object.freeze({
+        id: "b-out",
+        title: "Out of range",
+        block_date: "2027-01-05",
+        start_minutes: 600,
+        end_minutes: 660,
+        category: "focus",
+        notes: null,
+      }),
+    ]);
+
+    const projected = projectTimeBlocksByDate(blocks, {
+      startIso: "2026-12-21",
+      endIso: "2026-12-27",
+    });
+
+    assert.deepEqual(Object.keys(projected), ["2026-12-22"]);
+    assert.deepEqual(
+      projected["2026-12-22"].map((b) => b.id),
+      ["b-overlap-1", "b-overlap-2", "b-late"]
+    );
   });
 });

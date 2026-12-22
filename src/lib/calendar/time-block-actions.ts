@@ -40,6 +40,30 @@ export type TimeBlockActionDeps = {
   revalidateCalendar: () => void;
 };
 
+export function extractTimeBlockFormInput(
+  formData: FormData,
+  options?: { defaultBlankCategory?: boolean }
+): Record<string, unknown> {
+  const input = Object.create(null) as Record<string, unknown>;
+  for (const [key, value] of formData.entries()) {
+    // Ignore Next.js internal Server Action metadata keys
+    if (key.startsWith("$ACTION_")) {
+      continue;
+    }
+    input[key] = typeof value === "string" ? value : "";
+  }
+
+  if (
+    options?.defaultBlankCategory &&
+    typeof input.category === "string" &&
+    input.category.trim() === ""
+  ) {
+    input.category = "focus";
+  }
+
+  return input;
+}
+
 export async function executeCreateTimeBlock(
   rawInput: unknown,
   deps: TimeBlockActionDeps

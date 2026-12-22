@@ -7,23 +7,12 @@ import {
   executeCreateTimeBlock,
   executeDeleteTimeBlock,
   executeUpdateTimeBlock,
+  extractTimeBlockFormInput,
   type TimeBlockActionDeps,
 } from "@/lib/calendar/time-block-actions";
 import { createClient } from "@/utils/supabase/server";
 
 export type { CalendarActionState };
-
-function extractFormInput(formData: FormData): Record<string, unknown> {
-  const input: Record<string, unknown> = {};
-  for (const [key, value] of formData.entries()) {
-    // Ignore Next.js internal Server Action metadata keys
-    if (key.startsWith("$ACTION_")) {
-      continue;
-    }
-    input[key] = typeof value === "string" ? value : "";
-  }
-  return input;
-}
 
 async function createSupabaseTimeBlockDeps(): Promise<TimeBlockActionDeps> {
   const cookieStore = await cookies();
@@ -123,11 +112,9 @@ export async function createTimeBlockAction(
   _prevState: CalendarActionState,
   formData: FormData
 ): Promise<CalendarActionState> {
-  const raw = extractFormInput(formData);
-  if (typeof raw.category === "string" && raw.category.trim() === "") {
-    raw.category = "focus";
-  }
-
+  const raw = extractTimeBlockFormInput(formData, {
+    defaultBlankCategory: true,
+  });
   const deps = await createSupabaseTimeBlockDeps();
   return executeCreateTimeBlock(raw, deps);
 }
@@ -136,7 +123,7 @@ export async function updateTimeBlockAction(
   _prevState: CalendarActionState,
   formData: FormData
 ): Promise<CalendarActionState> {
-  const raw = extractFormInput(formData);
+  const raw = extractTimeBlockFormInput(formData);
   const deps = await createSupabaseTimeBlockDeps();
   return executeUpdateTimeBlock(raw, deps);
 }

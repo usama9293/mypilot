@@ -87,6 +87,7 @@ async function CalendarContent({
     habitsSettled,
     habitLogsSettled,
     learningItemsSettled,
+    timeBlocksSettled,
   ] = await Promise.allSettled([
     supabase
       .from("tasks")
@@ -123,14 +124,29 @@ async function CalendarContent({
       .lte("target_date", visibleRange.endIso)
       .order("target_date", { ascending: true })
       .order("sort_order", { ascending: true }),
+    supabase
+      .from("planner_time_blocks")
+      .select(
+        "id, title, block_date, start_minutes, end_minutes, category, notes"
+      )
+      .eq("user_id", user.id)
+      .gte("block_date", visibleRange.startIso)
+      .lte("block_date", visibleRange.endIso)
+      .order("block_date", { ascending: true })
+      .order("start_minutes", { ascending: true })
+      .order("end_minutes", { ascending: true }),
   ]);
 
   const tasksResult = unwrapSettledQuery(tasksSettled);
   const habitsResult = unwrapSettledQuery(habitsSettled);
   const habitLogsResult = unwrapSettledQuery(habitLogsSettled);
   const learningItemsResult = unwrapSettledQuery(learningItemsSettled);
+  const timeBlocksResult = unwrapSettledQuery(timeBlocksSettled);
 
   const moduleErrors: string[] = [];
+  if (timeBlocksResult.failed) {
+    moduleErrors.push("Time blocks could not be loaded for this date range.");
+  }
   if (tasksResult.failed) {
     moduleErrors.push("Tasks could not be loaded for this date range.");
   }
@@ -150,6 +166,7 @@ async function CalendarContent({
     learningItems: learningItemsResult.data ?? [],
     habits: habitsResult.data ?? [],
     habitLogs: habitLogsResult.data ?? [],
+    timeBlocks: timeBlocksResult.data ?? [],
   });
 
   return (

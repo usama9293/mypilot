@@ -1,7 +1,10 @@
 "use client";
 
 import { getOrderedWeekdays } from "@/lib/calendar/dates";
-import type { CalendarDayBucket } from "@/lib/calendar/schedule";
+import {
+  formatMinutesToClock,
+  type CalendarDayBucket,
+} from "@/lib/calendar/schedule";
 
 const WEEKDAY_SHORT_LABELS: Record<number, string> = {
   0: "Sun",
@@ -23,10 +26,17 @@ type CalendarMonthViewProps = {
 type CellChip = {
   id: string;
   label: string;
-  tone: "task" | "task-done" | "overdue" | "learning" | "learning-done";
+  tone:
+    | "block"
+    | "task"
+    | "task-done"
+    | "overdue"
+    | "learning"
+    | "learning-done";
 };
 
 const CHIP_TONE_CLASSES: Record<CellChip["tone"], string> = {
+  block: "border-amber-900/60 bg-amber-950/50 text-amber-200",
   task: "border-sky-900/60 bg-sky-950/50 text-sky-200",
   "task-done": "border-[#2a2f38] bg-[#1b1e24] text-[#a7b0bc] line-through",
   overdue: "border-red-900/60 bg-red-950/50 text-red-200",
@@ -36,6 +46,14 @@ const CHIP_TONE_CLASSES: Record<CellChip["tone"], string> = {
 
 function buildCellChips(day: CalendarDayBucket): CellChip[] {
   const chips: CellChip[] = [];
+
+  for (const block of day.timeBlocks) {
+    chips.push({
+      id: `block-${block.id}`,
+      label: `${formatMinutesToClock(block.start_minutes)} ${block.title}`,
+      tone: "block",
+    });
+  }
 
   for (const entry of day.tasks) {
     chips.push({
@@ -108,7 +126,7 @@ export function CalendarMonthView({
               type="button"
               onClick={() => onSelectDate(day.dateIso, day.isCurrentMonth)}
               aria-pressed={isSelected}
-              aria-label={`${day.dateIso}: ${day.counts.tasks} tasks, ${day.counts.learningDeadlines} learning deadlines, ${day.counts.completedHabits} of ${day.counts.scheduledHabits} habits done`}
+              aria-label={`${day.dateIso}: ${day.counts.timeBlocks} time blocks, ${day.counts.tasks} tasks, ${day.counts.learningDeadlines} learning deadlines, ${day.counts.completedHabits} of ${day.counts.scheduledHabits} habits done`}
               className={`group flex min-h-[86px] flex-col justify-between p-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-300 sm:min-h-[112px] sm:p-2 ${
                 isSelected
                   ? "bg-[#1b1e24] ring-1 ring-inset ring-zinc-300/60"
@@ -167,12 +185,14 @@ export function CalendarMonthView({
                           key={chip.id}
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full ${
-                            chip.tone === "overdue"
-                              ? "bg-red-400"
-                              : chip.tone === "learning" ||
-                                  chip.tone === "learning-done"
-                                ? "bg-violet-400"
-                                : "bg-sky-400"
+                            chip.tone === "block"
+                              ? "bg-amber-400"
+                              : chip.tone === "overdue"
+                                ? "bg-red-400"
+                                : chip.tone === "learning" ||
+                                    chip.tone === "learning-done"
+                                  ? "bg-violet-400"
+                                  : "bg-sky-400"
                           }`}
                         />
                       ))}

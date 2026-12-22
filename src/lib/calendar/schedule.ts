@@ -43,6 +43,31 @@ export type CalendarHabitLogInput = Pick<
   "habit_id" | "log_date" | "count"
 >;
 
+export type CalendarTimeBlockInput = Pick<
+  Tables<"planner_time_blocks">,
+  | "id"
+  | "title"
+  | "block_date"
+  | "start_minutes"
+  | "end_minutes"
+  | "category"
+  | "notes"
+>;
+
+export function formatMinutesToClock(minutes: number): string {
+  const clamped = Math.max(0, Math.min(1440, Math.trunc(minutes)));
+  const hours = Math.floor(clamped / 60);
+  const mins = clamped % 60;
+  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+export function formatTimeBlockRange(
+  startMinutes: number,
+  endMinutes: number
+): string {
+  return `${formatMinutesToClock(startMinutes)}–${formatMinutesToClock(endMinutes)}`;
+}
+
 export type CalendarProjectedTask<
   T extends CalendarTaskInput = CalendarTaskInput,
 > = {
@@ -74,6 +99,7 @@ export type CalendarProjectedHabit<
 };
 
 export type CalendarDayCounts = {
+  timeBlocks: number;
   tasks: number;
   learningDeadlines: number;
   scheduledHabits: number;
@@ -85,11 +111,13 @@ export type CalendarDayBucket<
   T extends CalendarTaskInput = CalendarTaskInput,
   L extends CalendarLearningItemInput = CalendarLearningItemInput,
   H extends CalendarHabitInput = CalendarHabitInput,
+  B extends CalendarTimeBlockInput = CalendarTimeBlockInput,
 > = {
   dateIso: string;
   weekday: number;
   isToday: boolean;
   isCurrentMonth: boolean;
+  timeBlocks: B[];
   tasks: CalendarProjectedTask<T>[];
   learningDeadlines: CalendarProjectedLearningDeadline<L>[];
   habits: CalendarProjectedHabit<H>[];
@@ -100,10 +128,12 @@ export type CalendarScheduleResult<
   T extends CalendarTaskInput = CalendarTaskInput,
   L extends CalendarLearningItemInput = CalendarLearningItemInput,
   H extends CalendarHabitInput = CalendarHabitInput,
+  B extends CalendarTimeBlockInput = CalendarTimeBlockInput,
 > = {
-  days: CalendarDayBucket<T, L, H>[];
-  daysByIso: Record<string, CalendarDayBucket<T, L, H>>;
+  days: CalendarDayBucket<T, L, H, B>[];
+  daysByIso: Record<string, CalendarDayBucket<T, L, H, B>>;
   totals: {
+    timeBlocks: number;
     tasks: number;
     learningDeadlines: number;
     scheduledHabitOccurrences: number;
@@ -145,6 +175,53 @@ function compareHabits<H extends CalendarHabitInput>(a: H, b: H): number {
     return a.sort_order - b.sort_order;
   }
   return a.name.localeCompare(b.name);
+}
+
+function compareTimeBlocks<B extends CalendarTimeBlockInput>(
+  a: B,
+  b: B
+): number {
+  if (a.start_minutes !== b.start_minutes) {
+    return a.start_minutes - b.start_minutes;
+  }
+  if (a.end_minutes !== b.end_minutes) {
+    return a.end_minutes - b.end_minutes;
+  }
+  return a.title.localeCompare(b.title);
+}
+
+export function projectTimeBlocksByDate<B extends CalendarTimeBlockInput>(
+  blocks: readonly B[],
+  options: {
+    startIso: string;
+    endIso: string;
+  }
+): Record<string, B[]> {
+  const { startIso, endIso } = options;
+  if (!isValidIsoDate(startIso) || !isValidIsoDate(endIso) || endIso < startIso) {
+    return {};
+  }
+
+  const byDate: Record<string, B[]> = {};
+
+  for (const block of blocks) {
+    const blockDate = block.block_date;
+    if (!isValidIsoDate(blockDate)) {
+      continue;
+    }
+    if (blockDate < startIso || blockDate > endIso) {
+      continue;
+    }
+
+    const bucket = byDate[blockDate] ?? (byDate[blockDate] = []);
+    bucket.push(block);
+  }
+
+  for (const dateIso of Object.keys(byDate)) {
+    byDate[dateIso].sort(compareTimeBlocks);
+  }
+
+  return byDate;
 }
 
 export function projectTasksByDate<T extends CalendarTaskInput>(
@@ -366,6 +443,7 @@ export function buildCalendarSchedule<
   T extends CalendarTaskInput = CalendarTaskInput,
   L extends CalendarLearningItemInput = CalendarLearningItemInput,
   H extends CalendarHabitInput = CalendarHabitInput,
+  B extends CalendarTimeBlockInput = CalendarTimeBlockInput,
 >(options: {
   dates: readonly string[];
   todayIso: string;
@@ -375,9 +453,10 @@ export function buildCalendarSchedule<
   learningItems: readonly L[];
   habits: readonly H[];
   habitLogs: readonly CalendarHabitLogInput[];
+  timeBlocks?: readonly B[];
   includeArchivedTasks?: boolean;
   includeArchivedHabits?: boolean;
-}): CalendarScheduleResult<T, L, H> {
+}): CalendarScheduleResult<T, L, H, B> {
   const {
     dates,
     todayIso,
@@ -387,6 +466,7 @@ export function buildCalendarSchedule<
     learningItems,
     habits,
     habitLogs,
+    timeBlocks = [],
     includeArchivedTasks = false,
     includeArchivedHabits = false,
   } = options;
@@ -397,6 +477,7 @@ export function buildCalendarSchedule<
       days: [],
       daysByIso: {},
       totals: {
+        timeBlocks: 0,
         tasks: 0,
         learningDeadlines: 0,
         scheduledHabitOccurrences: 0,
@@ -408,6 +489,11 @@ export function buildCalendarSchedule<
   const sortedDates = validDates.slice().sort();
   const startIso = sortedDates[0];
   const endIso = sortedDates[sortedDates.length - 1];
+
+  const timeBlocksByDate = projectTimeBlocksByDate(timeBlocks, {
+    startIso,
+    endIso,
+  });
 
   const tasksByDate = projectTasksByDate(tasks, {
     startIso,
@@ -429,40 +515,49 @@ export function buildCalendarSchedule<
     includeArchived: includeArchivedHabits,
   });
 
-  const days: CalendarDayBucket<T, L, H>[] = [];
-  const daysByIso: Record<string, CalendarDayBucket<T, L, H>> = {};
+  const days: CalendarDayBucket<T, L, H, B>[] = [];
+  const daysByIso: Record<string, CalendarDayBucket<T, L, H, B>> = {};
 
+  let totalTimeBlocks = 0;
   let totalTasks = 0;
   let totalLearningDeadlines = 0;
   let totalScheduledHabits = 0;
   let totalCompletedHabits = 0;
 
   for (const dateIso of validDates) {
+    const dayTimeBlocks = timeBlocksByDate[dateIso] ?? [];
     const dayTasks = tasksByDate[dateIso] ?? [];
     const dayLearning = learningByDate[dateIso] ?? [];
     const dayHabits = habitsByDate[dateIso] ?? [];
     const completedHabits = dayHabits.filter((h) => h.isCompleted).length;
 
-    const bucket: CalendarDayBucket<T, L, H> = {
+    const bucket: CalendarDayBucket<T, L, H, B> = {
       dateIso,
       weekday: getWeekday(dateIso),
       isToday: dateIso === todayIso,
       isCurrentMonth: dateIso.slice(0, 7) === currentMonthIso,
+      timeBlocks: dayTimeBlocks,
       tasks: dayTasks,
       learningDeadlines: dayLearning,
       habits: dayHabits,
       counts: {
+        timeBlocks: dayTimeBlocks.length,
         tasks: dayTasks.length,
         learningDeadlines: dayLearning.length,
         scheduledHabits: dayHabits.length,
         completedHabits,
-        totalItems: dayTasks.length + dayLearning.length + dayHabits.length,
+        totalItems:
+          dayTimeBlocks.length +
+          dayTasks.length +
+          dayLearning.length +
+          dayHabits.length,
       },
     };
 
     days.push(bucket);
     daysByIso[dateIso] = bucket;
 
+    totalTimeBlocks += dayTimeBlocks.length;
     totalTasks += dayTasks.length;
     totalLearningDeadlines += dayLearning.length;
     totalScheduledHabits += dayHabits.length;
@@ -473,6 +568,7 @@ export function buildCalendarSchedule<
     days,
     daysByIso,
     totals: {
+      timeBlocks: totalTimeBlocks,
       tasks: totalTasks,
       learningDeadlines: totalLearningDeadlines,
       scheduledHabitOccurrences: totalScheduledHabits,

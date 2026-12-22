@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useTransition } from "react";
+import { deleteTimeBlockAction } from "@/app/actions/calendar";
 import { CalendarDayDetail } from "@/components/calendar/calendar-day-detail";
 import { CalendarMonthView } from "@/components/calendar/calendar-month-view";
 import { CalendarWeekView } from "@/components/calendar/calendar-week-view";
+import { DeleteTimeBlockDialog } from "@/components/calendar/delete-time-block-dialog";
+import { TimeBlockFormDialog } from "@/components/calendar/time-block-form-dialog";
 import {
   addDaysIso,
   addMonthsIso,
@@ -13,7 +16,10 @@ import {
   formatWeekRangeLabel,
   type CalendarView,
 } from "@/lib/calendar/dates";
-import type { CalendarDayBucket } from "@/lib/calendar/schedule";
+import type {
+  CalendarDayBucket,
+  CalendarTimeBlockInput,
+} from "@/lib/calendar/schedule";
 
 type CalendarWorkspaceProps = {
   view: CalendarView;
@@ -52,12 +58,63 @@ export function CalendarWorkspace({
     anchor: anchorDateIso,
     date: anchorDateIso,
   });
+  const [createDateIso, setCreateDateIso] = useState<string | null>(null);
+  const [editingBlock, setEditingBlock] =
+    useState<CalendarTimeBlockInput | null>(null);
+  const [deletingBlock, setDeletingBlock] =
+    useState<CalendarTimeBlockInput | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+  const [isDeleting, startDeleteTransition] = useTransition();
 
   const effectiveSelectedIso =
     selection.anchor === anchorDateIso && daysByIso[selection.date]
       ? selection.date
       : anchorDateIso;
   const selectedDay = daysByIso[effectiveSelectedIso] ?? days[0] ?? null;
+
+  const handleOpenCreate = useCallback((dateIso: string) => {
+    setFeedback(null);
+    setEditingBlock(null);
+    setCreateDateIso(dateIso);
+  }, []);
+
+  const handleCloseForm = useCallback(() => {
+    setCreateDateIso(null);
+    setEditingBlock(null);
+  }, []);
+
+  const handleMutationSuccess = useCallback(
+    (message: string) => {
+      setFeedback({ type: "success", message });
+      router.refresh();
+    },
+    [router]
+  );
+
+  const handleConfirmDelete = useCallback(() => {
+    if (!deletingBlock) return;
+    const targetId = deletingBlock.id;
+    setFeedback(null);
+
+    startDeleteTransition(async () => {
+      const result = await deleteTimeBlockAction({ id: targetId });
+      setDeletingBlock(null);
+      setFeedback({
+        type: result.status === "success" ? "success" : "error",
+        message:
+          result.message ??
+          (result.status === "success"
+            ? "Time block deleted."
+            : "Unable to delete time block."),
+      });
+      if (result.status === "success") {
+        router.refresh();
+      }
+    });
+  }, [deletingBlock, router]);
 
   const handleSelectMonthDate = useCallback(
     (dateIso: string, isCurrentMonth: boolean) => {
@@ -117,36 +174,78 @@ export function CalendarWorkspace({
           </p>
         </div>
 
-        {/* View switcher preserving selected date */}
-        <div
-          role="group"
-          aria-label="Calendar view"
-          className="inline-flex self-start rounded-xl border border-[#2a2f38] bg-[#14161b] p-1 md:self-auto"
-        >
-          <Link
-            href={buildCalendarHref("month", effectiveSelectedIso)}
-            aria-current={view === "month" ? "page" : undefined}
-            className={
-              view === "month"
-                ? "rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950"
-                : "rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#a7b0bc] transition-colors hover:bg-[#1b1e24] hover:text-zinc-100"
-            }
+        {/* Header actions: view switcher + New Time Block */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+          <div
+            role="group"
+            aria-label="Calendar view"
+            className="inline-flex rounded-xl border border-[#2a2f38] bg-[#14161b] p-1"
           >
-            Month
-          </Link>
-          <Link
-            href={buildCalendarHref("week", effectiveSelectedIso)}
-            aria-current={view === "week" ? "page" : undefined}
-            className={
-              view === "week"
-                ? "rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950"
-                : "rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#a7b0bc] transition-colors hover:bg-[#1b1e24] hover:text-zinc-100"
-            }
+            <Link
+              href={buildCalendarHref("month", effectiveSelectedIso)}
+              aria-current={view === "month" ? "page" : undefined}
+              className={
+                view === "month"
+                  ? "rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950"
+                  : "rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#a7b0bc] transition-colors hover:bg-[#1b1e24] hover:text-zinc-100"
+              }
+            >
+              Month
+            </Link>
+            <Link
+              href={buildCalendarHref("week", effectiveSelectedIso)}
+              aria-current={view === "week" ? "page" : undefined}
+              className={
+                view === "week"
+                  ? "rounded-lg bg-zinc-100 px-3.5 py-1.5 text-xs font-semibold text-zinc-950"
+                  : "rounded-lg px-3.5 py-1.5 text-xs font-medium text-[#a7b0bc] transition-colors hover:bg-[#1b1e24] hover:text-zinc-100"
+              }
+            >
+              Week
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleOpenCreate(effectiveSelectedIso)}
+            disabled={isDeleting}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-950 shadow-xs transition-colors hover:bg-zinc-200 disabled:opacity-50"
           >
-            Week
-          </Link>
+            <svg
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+            </svg>
+            New time block
+          </button>
         </div>
       </header>
+
+      {/* Feedback banner */}
+      {feedback ? (
+        <div
+          role={feedback.type === "error" ? "alert" : "status"}
+          aria-live="polite"
+          className={`flex items-start justify-between gap-3 rounded-2xl border px-5 py-3.5 text-sm ${
+            feedback.type === "error"
+              ? "border-red-900/60 bg-red-950/40 text-red-200"
+              : "border-emerald-900/60 bg-emerald-950/40 text-emerald-200"
+          }`}
+        >
+          <span>{feedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Dismiss message"
+            className="shrink-0 rounded-md p-0.5 opacity-70 transition-opacity hover:opacity-100"
+          >
+            ✕
+          </button>
+        </div>
+      ) : null}
 
       {/* Isolated module error notices */}
       {moduleErrors.length > 0 ? (
@@ -225,6 +324,13 @@ export function CalendarWorkspace({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-amber-400"
+            />
+            Time blocks
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
               className="h-2 w-2 rounded-full bg-sky-400"
             />
             Tasks
@@ -258,7 +364,20 @@ export function CalendarWorkspace({
             selectedDateIso={effectiveSelectedIso}
             onSelectDate={handleSelectMonthDate}
           />
-          <CalendarDayDetail day={selectedDay} />
+          <CalendarDayDetail
+            day={selectedDay}
+            isBusy={isDeleting}
+            onAddTimeBlock={handleOpenCreate}
+            onEditTimeBlock={(block) => {
+              setFeedback(null);
+              setCreateDateIso(null);
+              setEditingBlock(block);
+            }}
+            onDeleteTimeBlock={(block) => {
+              setFeedback(null);
+              setDeletingBlock(block);
+            }}
+          />
         </div>
       ) : (
         <div className="space-y-6">
@@ -266,10 +385,48 @@ export function CalendarWorkspace({
             days={days}
             selectedDateIso={effectiveSelectedIso}
             onSelectDate={handleSelectWeekDate}
+            onAddTimeBlock={handleOpenCreate}
+            onEditTimeBlock={(block) => {
+              setFeedback(null);
+              setCreateDateIso(null);
+              setEditingBlock(block);
+            }}
           />
-          <CalendarDayDetail day={selectedDay} />
+          <CalendarDayDetail
+            day={selectedDay}
+            isBusy={isDeleting}
+            onAddTimeBlock={handleOpenCreate}
+            onEditTimeBlock={(block) => {
+              setFeedback(null);
+              setCreateDateIso(null);
+              setEditingBlock(block);
+            }}
+            onDeleteTimeBlock={(block) => {
+              setFeedback(null);
+              setDeletingBlock(block);
+            }}
+          />
         </div>
       )}
+
+      {createDateIso !== null || editingBlock !== null ? (
+        <TimeBlockFormDialog
+          key={editingBlock?.id ?? `create-${createDateIso}`}
+          block={editingBlock}
+          defaultDateIso={createDateIso ?? effectiveSelectedIso}
+          onClose={handleCloseForm}
+          onSuccess={handleMutationSuccess}
+        />
+      ) : null}
+
+      {deletingBlock ? (
+        <DeleteTimeBlockDialog
+          block={deletingBlock}
+          isDeleting={isDeleting}
+          onCancel={() => setDeletingBlock(null)}
+          onConfirm={handleConfirmDelete}
+        />
+      ) : null}
     </div>
   );
 }

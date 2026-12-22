@@ -31,6 +31,7 @@ const {
   executeCreateTimeBlock,
   executeDeleteTimeBlock,
   executeUpdateTimeBlock,
+  extractTimeBlockFormInput,
 } = await import("@/lib/calendar/time-block-actions");
 
 const VALID_UUID = "11111111-1111-4111-8111-111111111111";
@@ -418,5 +419,112 @@ describe("Time block server action execution", () => {
     assert.doesNotMatch(dRes.message, /42501|permission denied/i);
 
     assert.equal(ctx.getRevalidatedCount(), 0);
+  });
+
+  it("rejects invalid create, update, and delete inputs with zero database calls and zero revalidations", async () => {
+    const ctx = makeDeps();
+
+    const invalidCreate = await executeCreateTimeBlock(
+      makeBaseCreateInput({ start_minutes: 700, end_minutes: 600 }),
+      ctx.deps
+    );
+    assert.equal(invalidCreate.status, "error");
+    assert.ok(invalidCreate.fieldErrors?.end_minutes);
+
+    const invalidUpdate = await executeUpdateTimeBlock(
+      { id: "not-a-uuid", ...makeBaseCreateInput() },
+      ctx.deps
+    );
+    assert.equal(invalidUpdate.status, "error");
+    assert.ok(invalidUpdate.fieldErrors?.id);
+
+    const invalidDelete = await executeDeleteTimeBlock(
+      { id: "not-a-uuid" },
+      ctx.deps
+    );
+    assert.equal(invalidDelete.status, "error");
+    assert.ok(invalidDelete.fieldErrors?.id);
+
+    assert.equal(ctx.calls.insert.length, 0);
+    assert.equal(ctx.calls.update.length, 0);
+    assert.equal(ctx.calls.delete.length, 0);
+    assert.equal(ctx.getRevalidatedCount(), 0);
+  });
+
+  it("extracts FormData safely: strips $ACTION_* keys, defaults blank category, and rejects injected user_id / __proto__ / unknown fields", async () => {
+    const validForm = new FormData();
+    validForm.set("$ACTION_ID_abc123", "internal");
+    validForm.set("$ACTION_REF_0", "internal");
+    validForm.set("title", "Focus Session");
+    validForm.set("block_date", "2026-12-22");
+    validForm.set("start_minutes", "540");
+    validForm.set("end_minutes", "630");
+    validForm.set("category", "   ");
+    validForm.set("notes", "");
+
+    const extracted = extractTimeBlockFormInput(validForm, {
+      defaultBlankCategory: true,
+    });
+    assert.equal(Object.getPrototypeOf(extracted), null);
+    assert.equal("$ACTION_ID_abc123" in extracted, false);
+    assert.equal("$ACTION_REF_0" in extracted, false);
+    assert.equal(extracted.category, "focus");
+
+    const ctx = makeDeps();
+    const okRes = await executeCreateTimeBlock(extracted, ctx.deps);
+    assert.equal(okRes.status, "success");
+    assert.equal(ctx.calls.insert.length, 1);
+
+    // Injected user_id is preserved by extractTimeBlockFormInput and rejected by .strict()
+    const spoofUserForm = new FormData();
+    spoofUserForm.set("title", "Spoofed");
+    spoofUserForm.set("block_date", "2026-12-22");
+    spoofUserForm.set("start_minutes", "540");
+    spoofUserForm.set("end_minutes", "630");
+    spoofUserForm.set("category", "focus");
+    spoofUserForm.set("user_id", AUTH_USER_ID);
+
+    const spoofRes = await executeCreateTimeBlock(
+      extractTimeBlockFormInput(spoofUserForm, { defaultBlankCategory: true }),
+      ctx.deps
+    );
+    assert.equal(spoofRes.status, "error");
+    assert.equal(ctx.calls.insert.length, 1);
+
+    // Injected __proto__ does not pollute prototype and is rejected by .strict()
+    const protoForm = new FormData();
+    protoForm.set("title", "Proto Test");
+    protoForm.set("block_date", "2026-12-22");
+    protoForm.set("start_minutes", "540");
+    protoForm.set("end_minutes", "630");
+    protoForm.set("category", "focus");
+    protoForm.set("__proto__", "polluted");
+
+    const extractedProto = extractTimeBlockFormInput(protoForm, {
+      defaultBlankCategory: true,
+    });
+    assert.equal(Object.getPrototypeOf(extractedProto), null);
+    assert.equal(Object.hasOwn(extractedProto, "__proto__"), true);
+
+    const protoRes = await executeCreateTimeBlock(extractedProto, ctx.deps);
+    assert.equal(protoRes.status, "error");
+    assert.equal(ctx.calls.insert.length, 1);
+
+    // Unexpected extra field on update is rejected
+    const extraUpdateForm = new FormData();
+    extraUpdateForm.set("id", VALID_UUID);
+    extraUpdateForm.set("title", "Update");
+    extraUpdateForm.set("block_date", "2026-12-22");
+    extraUpdateForm.set("start_minutes", "540");
+    extraUpdateForm.set("end_minutes", "630");
+    extraUpdateForm.set("category", "task");
+    extraUpdateForm.set("unexpected_field", "nope");
+
+    const extraUpdateRes = await executeUpdateTimeBlock(
+      extractTimeBlockFormInput(extraUpdateForm),
+      ctx.deps
+    );
+    assert.equal(extraUpdateRes.status, "error");
+    assert.equal(ctx.calls.update.length, 0);
   });
 });

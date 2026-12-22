@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import type { CalendarDayBucket } from "@/lib/calendar/schedule";
+import {
+  formatTimeBlockRange,
+  type CalendarDayBucket,
+  type CalendarTimeBlockInput,
+} from "@/lib/calendar/schedule";
+import {
+  isTimeBlockCategory,
+  TIME_BLOCK_CATEGORY_LABELS,
+} from "@/lib/validations/calendar";
 import { DEFAULT_HABIT_COLOR } from "@/lib/validations/habits";
 
 const WEEKDAY_SHORT_LABELS: Record<number, string> = {
@@ -18,6 +26,8 @@ type CalendarWeekViewProps = {
   days: CalendarDayBucket[];
   selectedDateIso: string;
   onSelectDate: (dateIso: string) => void;
+  onAddTimeBlock: (dateIso: string) => void;
+  onEditTimeBlock: (block: CalendarTimeBlockInput) => void;
 };
 
 function formatShortMonthDay(isoDate: string): string {
@@ -33,6 +43,8 @@ export function CalendarWeekView({
   days,
   selectedDateIso,
   onSelectDate,
+  onAddTimeBlock,
+  onEditTimeBlock,
 }: CalendarWeekViewProps) {
   return (
     <section
@@ -80,6 +92,66 @@ export function CalendarWeekView({
             </button>
 
             <div className="flex flex-1 flex-col gap-3 p-3">
+              {/* Timed schedule (ordered by start_minutes) */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-amber-300/90">
+                    Schedule ({day.timeBlocks.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectDate(day.dateIso);
+                      onAddTimeBlock(day.dateIso);
+                    }}
+                    aria-label={`Add time block on ${day.dateIso}`}
+                    className="rounded-md border border-[#2a2f38] bg-[#1b1e24] px-1.5 py-0.5 text-[10px] font-medium text-[#a7b0bc] transition-colors hover:border-[#3d4554] hover:text-zinc-100"
+                  >
+                    + Add
+                  </button>
+                </div>
+
+                {day.timeBlocks.length > 0 ? (
+                  <ul className="space-y-1.5">
+                    {day.timeBlocks.map((block) => {
+                      const categoryLabel = isTimeBlockCategory(block.category)
+                        ? TIME_BLOCK_CATEGORY_LABELS[block.category]
+                        : block.category;
+
+                      return (
+                        <li key={block.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onSelectDate(day.dateIso);
+                              onEditTimeBlock(block);
+                            }}
+                            className="w-full rounded-lg border border-amber-900/60 bg-amber-950/35 px-2.5 py-2 text-left transition-colors hover:border-amber-700/70 hover:bg-amber-950/55"
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="text-[10px] font-semibold tabular-nums text-amber-300">
+                                {formatTimeBlockRange(
+                                  block.start_minutes,
+                                  block.end_minutes
+                                )}
+                              </span>
+                              <span className="rounded bg-[#14161b]/80 px-1.5 py-0.5 text-[9px] font-medium text-[#a7b0bc]">
+                                {categoryLabel}
+                              </span>
+                            </div>
+                            <p className="mt-1 truncate text-xs font-medium text-zinc-100">
+                              {block.title}
+                            </p>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-[11px] text-[#a7b0bc]/60">No blocks</p>
+                )}
+              </div>
+
               {/* Tasks */}
               {day.tasks.length > 0 ? (
                 <div className="space-y-1.5">
