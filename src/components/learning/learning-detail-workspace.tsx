@@ -44,8 +44,7 @@ type FeedbackState = {
 } | null;
 
 const STATUS_BADGE_CLASSES: Record<LearningStatus, string> = {
-  planned:
-    "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  planned: "border-[#2a2f38] bg-[#1b1e24] text-[#a7b0bc]",
   active:
     "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300",
   paused:
@@ -59,7 +58,7 @@ const TARGET_BADGE_CLASSES = {
   completed: "text-emerald-600 dark:text-emerald-400",
   overdue: "text-red-600 dark:text-red-400",
   today: "text-amber-600 dark:text-amber-400",
-  upcoming: "text-zinc-600 dark:text-zinc-400",
+  upcoming: "text-[#a7b0bc]",
 } as const;
 
 export function LearningDetailWorkspace({
@@ -140,7 +139,7 @@ export function LearningDetailWorkspace({
       <div>
         <Link
           href="/learning"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#a7b0bc] transition-colors hover:text-zinc-100"
         >
           <svg
             viewBox="0 0 16 16"
@@ -166,11 +165,11 @@ export function LearningDetailWorkspace({
         />
       ) : null}
 
-      <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <section className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+              <span className="inline-flex items-center rounded-full border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-0.5 text-xs font-medium text-zinc-200">
                 {typeLabel}
               </span>
               <span
@@ -193,7 +192,7 @@ export function LearningDetailWorkspace({
             </h1>
 
             {item.notes ? (
-              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#a7b0bc]">
                 {item.notes}
               </p>
             ) : null}
@@ -240,7 +239,7 @@ export function LearningDetailWorkspace({
                 setIsEditingItem(true);
               }}
               disabled={isPending}
-              className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
             >
               Edit
             </button>
@@ -251,20 +250,20 @@ export function LearningDetailWorkspace({
                 setIsDeletingItem(true);
               }}
               disabled={isPending}
-              className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-950/40"
+              className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-2 text-sm font-medium text-red-400 transition-colors hover:border-red-900/60 hover:bg-red-950/40 disabled:opacity-50"
             >
               Delete
             </button>
           </div>
         </div>
 
-        <div className="mt-6 space-y-2 border-t border-zinc-100 pt-5 dark:border-zinc-800/80">
+        <div className="mt-6 space-y-2 border-t border-[#2a2f38] pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-            <span className="font-medium text-zinc-800 dark:text-zinc-200">
+            <span className="font-medium text-zinc-200">
               {progress.formattedProgress}
             </span>
             {progress.percentage !== null ? (
-              <span className="tabular-nums font-semibold text-zinc-950 dark:text-zinc-50">
+              <span className="tabular-nums font-semibold text-zinc-50">
                 {progress.percentage}%
                 {progress.isOverTarget
                   ? " (above target)"
@@ -274,7 +273,7 @@ export function LearningDetailWorkspace({
                     : ""}
               </span>
             ) : (
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="text-xs text-[#a7b0bc]">
                 No fixed target
               </span>
             )}
@@ -291,19 +290,19 @@ export function LearningDetailWorkspace({
                 : 0
             }
             aria-valuetext={progress.formattedProgress}
-            className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-[#1b1e24]"
           >
             {progress.percentage !== null ? (
               <div
                 className={`h-full rounded-full transition-all ${
                   status === "completed" || progress.isTargetReached
-                    ? "bg-emerald-500 dark:bg-emerald-400"
-                    : "bg-zinc-900 dark:bg-zinc-100"
+                    ? "bg-emerald-400"
+                    : "bg-zinc-100"
                 }`}
                 style={{ width: `${progress.percentage}%` }}
               />
             ) : (
-              <div className="h-full w-full bg-zinc-200/60 dark:bg-zinc-700/40" />
+              <div className="h-full w-full bg-[#2a2f38]/60" />
             )}
           </div>
         </div>
@@ -313,29 +312,29 @@ export function LearningDetailWorkspace({
         aria-label="Study statistics"
         className="grid gap-4 sm:grid-cols-3"
       >
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Total study time
           </p>
-          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-50">
             {sessionsLoadError ? "—" : sessionStats.formattedTotalTime}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Sessions logged
           </p>
-          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-50">
             {sessionsLoadError ? "—" : sessionStats.sessionCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Units from sessions
           </p>
-          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+          <p className="mt-2 text-xl font-semibold tabular-nums text-zinc-50">
             {sessionsLoadError
               ? "—"
               : `${sessionStats.totalLoggedUnits.toLocaleString("en-US")} ${progress.unitLabel}`}
@@ -345,7 +344,7 @@ export function LearningDetailWorkspace({
 
       <section aria-label="Study session history" className="space-y-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <h2 className="text-lg font-semibold tracking-tight text-zinc-50">
             Study sessions
           </h2>
           <button
@@ -355,7 +354,7 @@ export function LearningDetailWorkspace({
               setIsCreateSessionOpen(true);
             }}
             disabled={isPending}
-            className="rounded-xl border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
           >
             + Add session
           </button>

@@ -303,15 +303,15 @@ export function AssistantWorkspace({
   return (
     <div className="flex flex-1 flex-col gap-6">
       {/* Page header matching Finance reference hierarchy */}
-      <header className="flex flex-col gap-4 border-b border-zinc-800/90 pb-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[#2a2f38] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#a7b0bc]">
             Personal AI
           </p>
           <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
             AI Assistant
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+          <p className="mt-1.5 max-w-2xl text-[15px] leading-[1.45] text-[#a7b0bc]">
             Ask questions and plan your day with read-only context from your
             tasks, habits, finances, and learning progress.
           </p>
@@ -322,12 +322,12 @@ export function AssistantWorkspace({
             type="button"
             onClick={() => setIsMobileSidebarOpen((open) => !open)}
             aria-expanded={isMobileSidebarOpen}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 lg:hidden"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#2a2f38] bg-[#14161b] px-3.5 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#1b1e24] lg:hidden"
           >
             <span>
               {isMobileSidebarOpen ? "Hide conversations" : "Conversations"}
             </span>
-            <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs tabular-nums text-zinc-300">
+            <span className="rounded-full bg-[#1b1e24] px-2 py-0.5 text-xs tabular-nums text-[#a7b0bc]">
               {conversations.length}
             </span>
           </button>
@@ -337,7 +337,7 @@ export function AssistantWorkspace({
               className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-xs font-medium tabular-nums ${
                 isQuotaExhausted
                   ? "border-red-900/60 bg-red-950/50 text-red-300"
-                  : "border-zinc-800 bg-zinc-900 text-zinc-200"
+                  : "border-[#2a2f38] bg-[#14161b] text-zinc-200"
               }`}
               title={`Used ${quota.used} of ${quota.limit} daily AI messages (${quota.usageDate})`}
             >
@@ -377,19 +377,19 @@ export function AssistantWorkspace({
         {/* Main chat panel */}
         <section
           aria-label="Assistant chat"
-          className="flex min-h-[520px] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#14161b] shadow-xs lg:h-[calc(100vh-275px)] lg:min-h-[540px] lg:max-h-[760px]"
+          className="flex min-h-[520px] flex-col overflow-hidden rounded-2xl border border-[#2a2f38] bg-[#14161b] shadow-xs lg:h-[calc(100vh-275px)] lg:min-h-[540px] lg:max-h-[760px]"
         >
           {/* Active thread bar */}
-          <div className="flex items-center justify-between gap-3 border-b border-zinc-800/90 px-5 py-3.5">
+          <div className="flex items-center justify-between gap-3 border-b border-[#2a2f38] px-5 py-3.5">
             <div className="min-w-0">
               <h2 className="truncate text-sm font-semibold tracking-tight text-zinc-50">
                 {activeTitle}
               </h2>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[#a7b0bc]">
                 Read-only workspace assistant
               </p>
             </div>
-            <span className="shrink-0 rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-400">
+            <span className="shrink-0 rounded-full border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-0.5 text-[11px] font-medium text-[#a7b0bc]">
               {messages.length}{" "}
               {messages.length === 1 ? "message" : "messages"}
             </span>

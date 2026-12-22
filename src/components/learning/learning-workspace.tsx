@@ -123,15 +123,15 @@ export function LearningWorkspace({
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 border-b border-zinc-800/90 pb-6 md:flex-row md:items-end md:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[#2a2f38] pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#a7b0bc]">
             Learning
           </p>
           <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
             Learning
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+          <p className="mt-1.5 max-w-2xl text-[15px] leading-[1.45] text-[#a7b0bc]">
             Track courses, books, skills, and study sessions in one place.
           </p>
         </div>
@@ -176,38 +176,38 @@ export function LearningWorkspace({
         aria-label="Learning summary"
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Total items
           </p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-50">
             {overview.totalItems}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Active
           </p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-sky-600 dark:text-sky-400">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-sky-400">
             {overview.activeCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Completed
           </p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-emerald-600 dark:text-emerald-400">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-emerald-400">
             {overview.completedCount}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#a7b0bc]">
             Study time
           </p>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50">
+          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-zinc-50">
             {sessionsLoadError ? "—" : formatStudyMinutes(totalStudyMinutes)}
           </p>
         </div>
@@ -233,16 +233,16 @@ export function LearningWorkspace({
                 onClick={() => setStatusFilter(filter)}
                 className={
                   isSelected
-                    ? "inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-950"
-                    : "inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                    ? "inline-flex items-center gap-1.5 rounded-xl bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950"
+                    : "inline-flex items-center gap-1.5 rounded-xl border border-[#2a2f38] bg-[#14161b] px-3 py-1.5 text-xs font-medium text-[#a7b0bc] transition-colors hover:border-[#3d4554] hover:bg-[#1b1e24] hover:text-zinc-100"
                 }
               >
                 <span>{FILTER_LABELS[filter]}</span>
                 <span
                   className={
                     isSelected
-                      ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums dark:bg-zinc-950/15"
-                      : "rounded-full bg-zinc-100 px-1.5 py-0.5 text-[11px] tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
+                      ? "rounded-full bg-zinc-950/15 px-1.5 py-0.5 text-[11px] tabular-nums"
+                      : "rounded-full bg-[#1b1e24] px-1.5 py-0.5 text-[11px] tabular-nums text-[#a7b0bc]"
                   }
                 >
                   {statusCounts[filter]}
@@ -255,7 +255,7 @@ export function LearningWorkspace({
         <div className="flex items-center gap-2">
           <label
             htmlFor="learning-type-filter"
-            className="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            className="text-xs font-medium text-[#a7b0bc]"
           >
             Type
           </label>
@@ -265,7 +265,7 @@ export function LearningWorkspace({
             onChange={(event) =>
               setTypeFilter(event.target.value as TypeFilter)
             }
-            className="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:border-zinc-300 dark:focus:ring-zinc-100/10"
+            className="rounded-xl border border-[#2a2f38] bg-[#14161b] px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#3d4554] focus:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-100/10"
           >
             <option value="all">All types</option>
             {LEARNING_ITEM_TYPES.map((itemType) => (

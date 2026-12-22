@@ -31,7 +31,7 @@ type LearningItemFormDialogProps = {
 };
 
 const INPUT_CLASS =
-  "block w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-50 dark:placeholder:text-zinc-500 dark:focus:border-zinc-300 dark:focus:ring-zinc-100/10";
+  "block w-full rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-3.5 py-2.5 text-sm text-zinc-50 placeholder:text-[#a7b0bc]/70 transition-colors focus:border-zinc-300 focus:outline-none focus:ring-2 focus:ring-zinc-100/10 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function LearningItemFormDialog({
   item,
@@ -80,16 +80,16 @@ export function LearningItemFormDialog({
         }
       }}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900 sm:p-7">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#2a2f38] bg-[#14161b] p-6 shadow-xl sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="learning-item-dialog-title"
-              className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-zinc-50"
+              className="text-lg font-semibold tracking-tight text-zinc-50"
             >
               {isEditing ? "Edit learning item" : "New learning item"}
             </h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-sm text-[#a7b0bc]">
               {isEditing
                 ? "Update item details, target date, or progress settings."
                 : "Track a course, book, skill, or custom study goal."}
@@ -100,7 +100,7 @@ export function LearningItemFormDialog({
             onClick={onClose}
             disabled={isPending}
             aria-label="Close dialog"
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="rounded-lg p-1.5 text-[#a7b0bc] transition-colors hover:bg-[#1b1e24] hover:text-zinc-100 disabled:opacity-50"
           >
             <svg
               viewBox="0 0 20 20"
@@ -341,7 +341,7 @@ export function LearningItemFormDialog({
 
           <p
             id="learning-completed-units-hint"
-            className="text-xs text-zinc-500 dark:text-zinc-400"
+            className="text-xs text-[#a7b0bc]"
           >
             Study sessions automatically adjust completed units from this
             baseline.
@@ -451,7 +451,7 @@ export function LearningItemFormDialog({
               type="button"
               onClick={onClose}
               disabled={isPending}
-              className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="rounded-xl border border-[#2a2f38] bg-[#1b1e24] px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
             >
               Cancel
             </button>

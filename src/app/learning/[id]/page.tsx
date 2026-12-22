@@ -48,18 +48,18 @@ async function LearningDetailContent({
       <div className="app-shell font-sans">
         <AppHeader activePage="learning" userEmail={user.email} />
         <main className="app-main flex flex-col">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-8 text-center shadow-xs">
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-50">
               Learning item not found
             </h1>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2 text-sm text-[#a7b0bc]">
               This learning item does not exist or you do not have permission to
               view it.
             </p>
             <div className="mt-5">
               <Link
                 href="/learning"
-                className="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex items-center justify-center rounded-xl bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
               >
                 Back to Learning
               </Link>
@@ -102,7 +102,7 @@ async function LearningDetailContent({
         <main className="app-main flex flex-col gap-4">
           <Link
             href="/learning"
-            className="text-sm font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="text-sm font-medium text-[#a7b0bc] hover:text-zinc-100"
           >
             ← Back to Learning
           </Link>
@@ -120,18 +120,18 @@ async function LearningDetailContent({
       <div className="app-shell font-sans">
         <AppHeader activePage="learning" userEmail={user.email} />
         <main className="app-main flex flex-col">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-            <h1 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+          <div className="rounded-2xl border border-[#2a2f38] bg-[#14161b] p-8 text-center shadow-xs">
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-50">
               Learning item not found
             </h1>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="mt-2 text-sm text-[#a7b0bc]">
               This learning item does not exist or you do not have permission to
               view it.
             </p>
             <div className="mt-5">
               <Link
                 href="/learning"
-                className="inline-flex items-center justify-center rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="inline-flex items-center justify-center rounded-xl bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
               >
                 Back to Learning
               </Link>

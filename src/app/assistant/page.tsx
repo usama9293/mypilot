@@ -165,14 +165,14 @@ function AssistantFallback() {
         aria-label="Loading assistant"
         className="app-main flex flex-col gap-8 animate-pulse"
       >
-        <div className="space-y-2 border-b border-zinc-800/90 pb-6">
-          <div className="h-3 w-24 rounded bg-zinc-800" />
-          <div className="h-9 w-56 rounded-lg bg-zinc-800" />
-          <div className="h-4 w-96 max-w-full rounded bg-zinc-800/70" />
+        <div className="space-y-2 border-b border-[#2a2f38] pb-6">
+          <div className="h-3 w-24 rounded bg-[#1b1e24]" />
+          <div className="h-9 w-56 rounded-lg bg-[#1b1e24]" />
+          <div className="h-4 w-96 max-w-full rounded bg-[#1b1e24]/70" />
         </div>
         <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-          <div className="hidden h-[560px] rounded-2xl border border-zinc-800 bg-zinc-900 lg:block" />
-          <div className="h-[560px] rounded-2xl border border-zinc-800 bg-zinc-900" />
+          <div className="hidden h-[560px] rounded-2xl border border-[#2a2f38] bg-[#14161b] lg:block" />
+          <div className="h-[560px] rounded-2xl border border-[#2a2f38] bg-[#14161b]" />
         </div>
       </main>
     </div>

@@ -26,7 +26,7 @@ export function DashboardGreeting({
         <h1 className="mt-1 text-[32px] leading-[1.18] font-semibold tracking-[-0.025em] text-zinc-50">
           {greeting.fullGreeting}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#a7b0bc]">
+        <p className="mt-1.5 max-w-2xl text-[15px] leading-[1.45] text-[#a7b0bc]">
           {subtitle}
         </p>
       </div>

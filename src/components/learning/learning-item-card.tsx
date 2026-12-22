@@ -23,8 +23,7 @@ type LearningItemCardProps = {
 };
 
 const STATUS_BADGE_CLASSES: Record<LearningStatus, string> = {
-  planned:
-    "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+  planned: "border-[#2a2f38] bg-[#1b1e24] text-[#a7b0bc]",
   active:
     "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/50 dark:text-sky-300",
   paused:
@@ -38,7 +37,7 @@ const TARGET_BADGE_CLASSES = {
   completed: "text-emerald-600 dark:text-emerald-400",
   overdue: "text-red-600 dark:text-red-400",
   today: "text-amber-600 dark:text-amber-400",
-  upcoming: "text-zinc-500 dark:text-zinc-400",
+  upcoming: "text-[#a7b0bc]",
 } as const;
 
 export function LearningItemCard({
@@ -58,11 +57,11 @@ export function LearningItemCard({
   const targetStatus = getTargetDateStatus(item.target_date, todayIso, status);
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700">
+    <article className="flex flex-col justify-between rounded-2xl border border-[#2a2f38] bg-[#14161b] p-5 shadow-xs transition-colors hover:border-[#3d4554]">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-700/80 dark:bg-zinc-800/80 dark:text-zinc-300">
+            <span className="inline-flex items-center rounded-full border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-0.5 text-xs font-medium text-zinc-200">
               {typeLabel}
             </span>
             <span
@@ -94,22 +93,22 @@ export function LearningItemCard({
         </h3>
 
         {item.notes ? (
-          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#a7b0bc]">
             {item.notes}
           </p>
         ) : null}
 
         <div className="mt-4 space-y-2">
           <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-zinc-700 dark:text-zinc-300">
+            <span className="font-medium text-zinc-200">
               {progress.formattedProgress}
             </span>
             {progress.percentage !== null ? (
-              <span className="tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+              <span className="tabular-nums font-semibold text-zinc-100">
                 {progress.percentage}%
               </span>
             ) : (
-              <span className="text-zinc-400 dark:text-zinc-500">
+              <span className="text-[#a7b0bc]">
                 Open-ended
               </span>
             )}
@@ -126,28 +125,28 @@ export function LearningItemCard({
                 : 0
             }
             aria-valuetext={progress.formattedProgress}
-            className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+            className="h-2 w-full overflow-hidden rounded-full bg-[#1b1e24]"
           >
             {progress.percentage !== null ? (
               <div
                 className={`h-full rounded-full transition-all ${
                   status === "completed" || progress.isTargetReached
-                    ? "bg-emerald-500 dark:bg-emerald-400"
-                    : "bg-zinc-900 dark:bg-zinc-100"
+                    ? "bg-emerald-400"
+                    : "bg-zinc-100"
                 }`}
                 style={{ width: `${progress.percentage}%` }}
               />
             ) : (
-              <div className="h-full w-full bg-zinc-200/60 dark:bg-zinc-700/40" />
+              <div className="h-full w-full bg-[#2a2f38]/60" />
             )}
           </div>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800/80">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#2a2f38] pt-4">
         <Link
           href={`/learning/${item.id}`}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
         >
           Open details
           <svg
@@ -170,7 +169,7 @@ export function LearningItemCard({
               type="button"
               onClick={() => onEdit(item)}
               disabled={isBusy}
-              className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="rounded-lg border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[#3d4554] hover:bg-[#21252d] disabled:opacity-50"
             >
               Edit
             </button>
@@ -181,7 +180,7 @@ export function LearningItemCard({
               type="button"
               onClick={() => onDelete(item)}
               disabled={isBusy}
-              className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-red-400 dark:hover:border-red-900/60 dark:hover:bg-red-950/40"
+              className="rounded-lg border border-[#2a2f38] bg-[#1b1e24] px-2.5 py-1.5 text-xs font-medium text-red-400 transition-colors hover:border-red-900/60 hover:bg-red-950/40 disabled:opacity-50"
             >
               Delete
             </button>
