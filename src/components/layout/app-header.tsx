@@ -7,6 +7,7 @@ export type AppNavPage =
   | "habits"
   | "finance"
   | "learning"
+  | "calendar"
   | "assistant";
 
 type AppHeaderProps = {
@@ -21,6 +22,7 @@ const NAV_ITEMS: { id: AppNavPage; href: string; label: string }[] = [
   { id: "habits", href: "/habits", label: "Habits" },
   { id: "finance", href: "/finance", label: "Finance" },
   { id: "learning", href: "/learning", label: "Learning" },
+  { id: "calendar", href: "/calendar", label: "Calendar" },
   { id: "assistant", href: "/assistant", label: "Assistant" },
 ];
 
